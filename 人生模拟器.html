@@ -1,0 +1,3016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>第二次呼吸 | Second Breath</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;600&display=swap');
+        * { -webkit-tap-highlight-color: transparent; outline: none; }
+        
+        /* ========== 春日主题配色 - CSS变量 ========== */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(136, 195, 153, 0.4);
+            --glass-shadow: 0 8px 32px rgba(136, 195, 153, 0.12);
+            --primary-green: #88c399;
+            --accent-pink: #f8bbd0;
+            --text-dark: #2e4a2e;
+            --text-light: #5a7a5a;
+        }
+        
+        body { 
+            font-family: 'Noto Serif SC', serif;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(168, 208, 141, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(200, 230, 201, 0.25) 0%, transparent 50%),
+                linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 50%, #e0f2f1 100%);
+            background-attachment: fixed;
+            color: #2e4a2e;
+            height: 100dvh; width: 100vw; overflow: hidden; margin: 0;
+        }
+        
+        .custom-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; scroll-behavior: smooth; }
+        .custom-scroll::-webkit-scrollbar { display: none; }
+        
+        /* 前世记忆 - 粉色磨砂玻璃 */
+        .past-life-echo {
+            background: rgba(248, 187, 208, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid #f8bbd0;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 16px;
+            position: relative;
+            font-style: italic;
+            color: #2e4a2e;
+            line-height: 1.9;
+            font-size: 0.9rem;
+            box-shadow: 0 0 20px rgba(248, 187, 208, 0.2);
+        }
+        .past-life-echo::before {
+            content: "🌸 前世回响";
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: linear-gradient(135deg, #f8bbd0, #fce4ec);
+            padding: 4px 12px;
+            font-size: 10px;
+            color: #2e4a2e;
+            letter-spacing: 2px;
+            font-weight: bold;
+            font-style: normal;
+            border-radius: 12px;
+        }
+        .past-life-echo::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top right, rgba(248, 187, 208, 0.15), transparent);
+            pointer-events: none;
+            border-radius: 16px;
+        }
+        
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            padding: 1rem 1.2rem;
+            border-radius: 16px;
+            text-align: left;
+            font-size: 14px;
+            color: #2e4a2e;
+            transition: all 0.3s;
+            line-height: 1.6;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(136, 195, 153, 0.12);
+        }
+        .choice-btn:active:not(:disabled) {
+            background: rgba(136, 195, 153, 0.15);
+            transform: scale(0.98);
+            border-color: #88c399;
+        }
+        .choice-btn:disabled {
+            opacity: 0.4;
+            filter: grayscale(0.5);
+            cursor: not-allowed;
+        }
+        
+        .nav-bar {
+            height: calc(60px + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(136, 195, 153, 0.3);
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #7a8a7a;
+            cursor: pointer;
+        }
+        .nav-item.active { color: #88c399; font-weight: bold; }
+        
+        .drawer {
+            position: absolute;
+            inset: 0;
+            top: 8%;
+            background: rgba(240, 248, 240, 0.95);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            z-index: 100;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border-top: 2px solid rgba(136, 195, 153, 0.4);
+            border-radius: 24px 24px 0 0;
+        }
+        .drawer.open { transform: translateY(0); }
+        
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .relation-bar {
+            height: 8px;
+            background: rgba(200, 230, 201, 0.4);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .relation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #88c399, #f8bbd0);
+            border-radius: 8px;
+            transition: width 0.6s ease-out;
+        }
+        
+        .npc-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            border-radius: 20px;
+            padding: 18px;
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(136, 195, 153, 0.12);
+        }
+        .npc-card:active {
+            background: rgba(136, 195, 153, 0.12);
+            border-color: #88c399;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 24px;
+            padding-bottom: 16px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            background: rgba(136, 195, 153, 0.5);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .timeline-item.with-player { color: #88c399; font-weight: 500; }
+        .timeline-item.with-player::before { background: #88c399; box-shadow: 0 0 12px rgba(136, 195, 153, 0.6); }
+        .timeline-item.key-memory { color: #ec407a; font-weight: 600; }
+        .timeline-item.key-memory::before { background: #ec407a; box-shadow: 0 0 12px rgba(236, 64, 122, 0.6); }
+        .timeline-item.solo-event { color: #7a8a7a; }
+        .timeline-item.solo-event::before { background: #7a8a7a; opacity: 0.6; }
+        
+        .stat-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(136, 195, 153, 0.4);
+            border-radius: 10px;
+            font-size: 10px;
+            color: #2e4a2e;
+            margin: 4px 4px 4px 0;
+        }
+        .trait-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(136, 195, 153, 0.4);
+            border-radius: 12px;
+            font-size: 11px;
+            color: #2e4a2e;
+            margin: 4px 4px 4px 0;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px rgba(136, 195, 153, 0.12);
+        }
+        .no-record { color: #7a8a7a; opacity: 0.5; font-style: italic; }
+        
+        .choice-result {
+            margin-top: 1rem;
+            padding: 1.2rem;
+            border-left: 4px solid #88c399;
+            background: rgba(136, 195, 153, 0.1);
+            border-radius: 12px;
+        }
+        .choice-result-label {
+            font-size: 11px;
+            color: #88c399;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .choice-result-text { font-size: 14px; color: #88c399; margin-bottom: 0.5rem; font-weight: 600; }
+        .choice-result-consequence { font-size: 13px; color: #2e4a2e; line-height: 1.6; }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(136, 195, 153, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 2px solid rgba(136, 195, 153, 0.4);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(136, 195, 153, 0.2);
+            animation: modalSlideIn 0.4s cubic-bezier(0.16,1,0.3,1);
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-title { font-size: 20px; font-weight: bold; color: #2e4a2e; margin-bottom: 24px; text-align: center; }
+        .modal-form { display: flex; flex-direction: column; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-label { font-size: 12px; color: #5a7a5a; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .form-input {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #2e4a2e;
+            font-size: 14px;
+            font-family: 'Noto Serif SC', serif;
+            transition: all 0.3s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #88c399;
+            box-shadow: 0 0 0 3px rgba(136, 195, 153, 0.1);
+        }
+        .form-radio-group { display: flex; gap: 12px; }
+        .form-radio-option { flex: 1; }
+        .form-radio-option input[type="radio"] { display: none; }
+        .form-radio-label {
+            display: block;
+            padding: 12px;
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #5a7a5a;
+            font-size: 13px;
+        }
+        .form-radio-option input[type="radio"]:checked + .form-radio-label {
+            background: #88c399;
+            color: white;
+            border-color: #88c399;
+            font-weight: bold;
+        }
+        .modal-buttons { display: flex; gap: 12px; margin-top: 24px; }
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            font-family: 'Noto Serif SC', serif;
+        }
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, #88c399, #a8d08d);
+            color: white;
+            box-shadow: 0 4px 16px rgba(136, 195, 153, 0.3);
+        }
+        .modal-btn.confirm:active { transform: scale(0.98); }
+        .modal-btn.cancel {
+            background: rgba(200, 200, 200, 0.3);
+            color: #5a7a5a;
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+        }
+        .modal-btn.cancel:active { transform: scale(0.98); }
+        
+        .month-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(136, 195, 153, 0.4);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .month-title { font-size: 14px; font-weight: 600; color: #2e4a2e; }
+        .month-controls { display: flex; gap: 8px; align-items: center; }
+        .month-controls button {
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            color: #2e4a2e;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Serif SC', serif;
+        }
+        .month-controls button:hover:not(:disabled) { background: rgba(136, 195, 153, 0.2); border-color: #88c399; }
+        .month-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .event-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(136, 195, 153, 0.4), transparent); margin: 3rem 0 2rem 0; }
+        
+        .archive-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(136, 195, 153, 0.4);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+            transition: all 0.3s ease;
+        }
+        .archive-header { display: flex; align-items: center; gap: 12px; padding: 8px 0; user-select: none; cursor: pointer; }
+        .archive-basic { flex: 1; }
+        .archive-name { font-size: 17px; font-weight: bold; color: #2e4a2e; margin-bottom: 4px; }
+        .archive-info { font-size: 10px; color: #5a7a5a; }
+        .archive-status { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: bold; margin-left: 8px; }
+        .archive-status.departed { background: rgba(236, 64, 122, 0.15); color: #ec407a; border: 1px solid rgba(236, 64, 122, 0.3); }
+        .archive-status.lost { background: rgba(158, 158, 158, 0.15); color: #9e9e9e; border: 1px solid rgba(158, 158, 158, 0.3); }
+        .archive-toggle { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: #5a7a5a; font-size: 16px; flex-shrink: 0; transition: transform 0.3s ease; }
+        .archive-card.expanded .archive-toggle { transform: rotate(180deg); }
+        .archive-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+        .archive-card.expanded .archive-content { max-height: 2000px; }
+        .archive-content-inner { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(136, 195, 153, 0.4); }
+        .archive-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 14px; background: rgba(255, 255, 255, 0.6); border-radius: 12px; margin-bottom: 12px; border: 1px solid rgba(136, 195, 153, 0.4); }
+        .archive-stat-item { text-align: center; font-size: 10px; color: #5a7a5a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .archive-stat-value { font-size: 20px; font-weight: bold; color: #88c399; margin: 4px 0; }
+        .archive-chronicle-item { padding: 10px; margin: 6px 0; background: rgba(255, 255, 255, 0.6); border-left: 3px solid #88c399; border-radius: 8px; font-size: 12px; color: #2e4a2e; }
+        .archive-detail-modal { position: fixed; inset: 0; background: rgba(136, 195, 153, 0.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 600; }
+        .archive-detail-modal.show { display: flex; }
+        .archive-detail-box { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 2px solid rgba(136, 195, 153, 0.4); border-radius: 24px; padding: 32px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; animation: modalSlideIn 0.4s cubic-bezier(0.16,1,0.3,1); position: relative; }
+        .archive-detail-close { position: absolute; top: 20px; right: 20px; font-size: 32px; color: #5a7a5a; cursor: pointer; }
+        .archive-detail-header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid rgba(136, 195, 153, 0.4); display: flex; align-items: center; gap: 16px; }
+        .archive-detail-title { font-size: 28px; font-weight: bold; color: #2e4a2e; margin-bottom: 8px; }
+        .archive-detail-info-text { font-size: 13px; color: #5a7a5a; }
+        .archive-detail-summary { font-size: 15px; line-height: 2; color: #2e4a2e; text-align: justify; white-space: pre-wrap; }
+        .archive-generating { display: flex; align-items: center; justify-content: center; gap: 8px; color: #5a7a5a; font-size: 13px; padding: 24px 0; }
+        .archive-generating::after { content: ''; display: inline-block; width: 14px; height: 14px; border: 2px solid #88c399; border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .archive-confirm-overlay { position: fixed; inset: 0; background: rgba(136, 195, 153, 0.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 700; }
+        .archive-confirm-overlay.show { display: flex; }
+        .archive-confirm-box { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 2px solid rgba(136, 195, 153, 0.4); border-radius: 24px; padding: 32px; width: 88%; max-width: 380px; animation: modalSlideIn 0.4s cubic-bezier(0.16,1,0.3,1); }
+        .subtab-btn { flex: 1; padding: 12px 0; font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #7a8a7a; border-bottom: 2px solid transparent; background: transparent; border-left: none; border-right: none; border-top: none; cursor: pointer; transition: all 0.3s; font-family: 'Noto Serif SC', serif; }
+        .subtab-btn.active { color: #88c399; border-bottom-color: #88c399; }
+        .fate-modal-overlay { position: fixed; inset: 0; background: rgba(136, 195, 153, 0.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 600; }
+        .fate-modal-overlay.show { display: flex; }
+        
+        #prologue-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 50%, #e0f2f1 100%);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #prologue-screen.show { display: flex; }
+        .prologue-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+        .prologue-scroll::-webkit-scrollbar { display: none; }
+        .prologue-text { max-width: 520px; margin: 0 auto; padding: 80px 32px 48px; font-size: 15px; line-height: 2.2; color: #2e4a2e; font-weight: 300; font-family: 'Noto Serif SC', serif; }
+        .prologue-loading { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #5a7a5a; letter-spacing: 4px; text-transform: uppercase; animation: pulse 2s infinite; }
+        .prologue-footer { padding: 24px 32px calc(24px + env(safe-area-inset-bottom)); text-align: center; flex-shrink: 0; }
+        .prologue-btn { display: inline-block; padding: 14px 48px; border: 2px solid #88c399; background: rgba(255, 255, 255, 0.8); border-radius: 100px; font-size: 11px; font-weight: bold; letter-spacing: 0.4em; color: #88c399; cursor: pointer; transition: all 0.3s; font-family: 'Noto Serif SC', serif; opacity: 0; pointer-events: none; }
+        .prologue-btn.ready { opacity: 1; pointer-events: auto; }
+        .prologue-btn.ready:active { transform: scale(0.97); background: #88c399; color: white; }
+        .prologue-para { opacity: 0; transform: translateY(6px); transition: opacity 1.2s ease, transform 1.2s ease; margin-bottom: 1.8rem; display: block; color: #5a7a5a; font-style: italic; line-height: 2.2; }
+        .prologue-para.rebirth { color: #2e4a2e; font-style: normal; font-weight: 500; }
+        .prologue-para.visible { opacity: 1; transform: translateY(0); }
+        .prologue-divider { display: block; width: 40px; height: 2px; background: rgba(136, 195, 153, 0.4); margin: 2.5rem auto; opacity: 0; transition: opacity 1.5s ease; }
+        .prologue-divider.visible { opacity: 1; }
+        
+        .sys-menu-btn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1.5px solid rgba(136, 195, 153, 0.4); border-radius: 16px; cursor: pointer; transition: all 0.3s; text-align: left; font-family: 'Noto Serif SC', serif; }
+        .sys-menu-btn:active { background: rgba(136, 195, 153, 0.12); border-color: #88c399; transform: scale(0.98); }
+        .sys-menu-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(136, 195, 153, 0.15); border: 1px solid rgba(136, 195, 153, 0.4); border-radius: 10px; font-size: 16px; color: #88c399; flex-shrink: 0; }
+        
+        .save-slot { padding: 12px 10px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1.5px solid rgba(136, 195, 153, 0.4); border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s; font-family: 'Noto Serif SC', serif; }
+        .save-slot:active { background: rgba(136, 195, 153, 0.12); transform: scale(0.97); }
+        .save-slot.has-data { border-color: #88c399; }
+        .save-slot-num { font-size: 10px; color: #5a7a5a; letter-spacing: 0.2em; margin-bottom: 6px; }
+        .save-slot-name { font-size: 12px; color: #2e4a2e; font-weight: bold; }
+        .save-slot-date { font-size: 10px; color: #5a7a5a; margin-top: 3px; }
+        .save-slot-empty { font-size: 18px; color: #7a8a7a; opacity: 0.4; }
+        
+        .load-item { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1.5px solid rgba(136, 195, 153, 0.4); border-radius: 12px; gap: 8px; margin-bottom: 8px; }
+        .load-item-info { flex: 1; }
+        .load-item-name { font-size: 13px; color: #2e4a2e; font-weight: bold; }
+        .load-item-meta { font-size: 10px; color: #5a7a5a; margin-top: 3px; }
+        .load-item-btn { padding: 6px 14px; background: rgba(136, 195, 153, 0.15); border: 1px solid rgba(136, 195, 153, 0.4); border-radius: 8px; font-size: 10px; color: #88c399; cursor: pointer; font-family: 'Noto Serif SC', serif; transition: all 0.3s; white-space: nowrap; }
+        .load-item-btn:active { background: #88c399; color: white; }
+        .load-item-del { padding: 6px 10px; background: transparent; border: 1px solid rgba(136, 195, 153, 0.4); border-radius: 8px; font-size: 10px; color: #7a8a7a; cursor: pointer; font-family: 'Noto Serif SC', serif; transition: all 0.3s; white-space: nowrap; }
+        .load-item-del:active { border-color: #ec407a; color: #ec407a; }
+        
+        .butterfly-hint { background: linear-gradient(135deg, rgba(248, 187, 208, 0.15), rgba(186, 104, 200, 0.12)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1.5px solid rgba(248, 187, 208, 0.4); border-radius: 14px; padding: 12px 16px; margin: 12px 0; font-size: 12px; color: #ba68c8; display: flex; align-items: center; gap: 8px; }
+        .butterfly-hint::before { content: '🦋'; font-size: 18px; }
+        
+        .api-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: bold; margin-top: 8px; }
+        .api-status.connected { background: rgba(129, 199, 132, 0.2); color: #81c784; border: 1.5px solid rgba(129, 199, 132, 0.4); }
+        .api-status.disconnected { background: rgba(236, 64, 122, 0.15); color: #ec407a; border: 1.5px solid rgba(236, 64, 122, 0.3); }
+        .api-status.testing { background: rgba(255, 183, 77, 0.2); color: #ffb74d; border: 1.5px solid rgba(255, 183, 77, 0.4); }
+        .api-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        
+        .npc-tag-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .npc-tag { font-size: 9px; padding: 4px 10px; background: rgba(255, 255, 255, 0.7); border: 1.5px solid; border-radius: 8px; white-space: nowrap; font-weight: 600; }
+        .npc-tag.family { border-color: #ec407a; color: #ec407a; background: rgba(236, 64, 122, 0.1); }
+        .npc-tag.education { border-color: #64b5f6; color: #1976d2; background: rgba(100, 181, 246, 0.1); }
+        .npc-tag.career { border-color: #88c399; color: #2e7d32; background: rgba(136, 195, 153, 0.15); }
+        .npc-tag.wealth { border-color: #ffb74d; color: #f57c00; background: rgba(255, 183, 77, 0.1); }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="handleAvatarFile(this)">
+
+    <!-- 命运纪事模态框 -->
+    <div id="fate-chronicle-modal" class="fate-modal-overlay">
+        <div class="modal-box">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center gap-2" style="color: #2e4a2e;">
+                        <span class="style="color: #88c399;"">&#9632;</span> 命运纪事
+                    </h2>
+                    <p class="text-[9px] tempcolor1 uppercase tracking-widest mt-1">Fate Chronicle System</p>
+                </div>
+                <button onclick="closeFateChronicle()" class="style="color: #5a7a5a;" text-3xl font-light">&times;</button>
+            </div>
+            <h3 class="text-[10px] tempcolor1 uppercase tracking-widest mb-3 font-bold">人物维系矩阵</h3>
+            <div class="flex gap-4 text-[10px] font-mono mb-6 p-4 rounded-xl" style="color: #5a7a5a; background: rgba(136,195,153,0.1); border: 1.5px solid rgba(136,195,153,0.4); backdrop-filter: blur(10px);">
+                <div class="text-center flex-1 border-r style="border-right: 1px solid rgba(136,195,153,0.4);"">INT<p id="fc-int" class="text-xl font-bold mt-1" style="color: #2e4a2e;">05</p></div>
+                <div class="text-center flex-1 border-r style="border-right: 1px solid rgba(136,195,153,0.4);"">STR<p id="fc-str" class="text-xl font-bold mt-1" style="color: #2e4a2e;">05</p></div>
+                <div class="text-center flex-1">CHA<p id="fc-cha" class="text-xl font-bold mt-1" style="color: #2e4a2e;">05</p></div>
+            </div>
+            <h3 class="text-[10px] tempcolor1 uppercase tracking-widest mb-3 font-bold">因果关系网</h3>
+            <div id="fc-network" class="space-y-2 max-h-48 overflow-y-auto custom-scroll p-1"></div>
+        </div>
+    </div>
+
+    <!-- 档案详情模态框 -->
+    <div id="archive-detail-modal" class="archive-detail-modal">
+        <div class="archive-detail-box">
+            <span class="archive-detail-close" onclick="closeArchiveDetail()">&times;</span>
+            <div class="archive-detail-header">
+                <div id="archive-detail-avatar" style="font-size:4rem;"></div>
+                <div>
+                    <div class="archive-detail-title" id="archive-detail-name">未知</div>
+                    <div class="archive-detail-info-text" id="archive-detail-info">状态未知</div>
+                </div>
+            </div>
+            <div id="archive-detail-summary-container">
+                <div class="archive-generating">生成总结中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 归档确认弹窗 -->
+    <div id="archive-confirm-overlay" class="archive-confirm-overlay">
+        <div class="archive-confirm-box">
+            <h2 class="text-lg font-bold mb-1 text-center" style="color: #2e4a2e;">将此人归档</h2>
+            <p class="text-xs tempcolor1 text-center mb-6 italic" id="archive-confirm-name">--</p>
+            <p class="text-sm style="color: #6b7b6b;" mb-6 text-center">TA 将从人际网络消失,进入人物档案。</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="confirmArchive('departed')" style="width:100%;padding:14px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);border-radius:12px;color:#fca5a5;font-size:13px;font-weight:bold;cursor:pointer;font-family:'Noto Serif SC',serif;">
+                    &#128333; 已故 &mdash; 此人已离世
+                </button>
+                <button onclick="confirmArchive('lost')" style="width:100%;padding:14px;background:#18181b;border:1px solid #3f3f46;border-radius:12px;color:#a1a1aa;font-size:13px;font-weight:bold;cursor:pointer;font-family:'Noto Serif SC',serif;">
+                    &#127787; 陌路 &mdash; 失联或渐行渐远
+                </button>
+                <button onclick="closeArchiveConfirm()" style="width:100%;padding:10px;background:transparent;border:none;color:#52525b;font-size:12px;cursor:pointer;font-family:'Noto Serif SC',serif;">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 开始界面 -->
+    <div id="setup-screen" class="absolute inset-0 z-[200] flex flex-col justify-center px-10" style="background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 50%, #e0f2f1 100%);">
+        <h1 class="text-2xl font-light tracking-[0.5em] text-center mb-16" style="color: #1e3a1e;">第二次呼吸</h1>
+        <div class="space-y-6">
+            <input id="in-name" type="text" placeholder="第一世的名字" class="w-full bg-transparent py-4 text-center outline-none transition-all" style="border-bottom: 2px solid rgba(136,195,153,0.4); color: #2e4a2e;" onfocus="this.style.borderColor='#88c399'" onblur="this.style.borderColor='rgba(136,195,153,0.4)'">
+            <div class="flex gap-4">
+                <button onclick="setGender('男')" id="g-male" class="flex-1 py-4 rounded-xl text-xs transition-all" style="border: 1.5px solid rgba(136,195,153,0.4); color: #5a7a5a; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);">男</button>
+                <button onclick="setGender('女')" id="g-female" class="flex-1 py-4 rounded-xl text-xs transition-all" style="border: 1.5px solid rgba(136,195,153,0.4); color: #5a7a5a; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);">女</button>
+            </div>
+            <button onclick="startGame()" class="w-full py-5 bg-white text-black rounded-2xl font-bold text-[10px] tracking-[0.4em] active:scale-95 transition-all">开启余生</button>
+        </div>
+    </div>
+
+    <!-- 主界面头部 -->
+    <header id="main-header" class="shrink-0 pt-[env(safe-area-inset-top)] z-30 opacity-0 transition-opacity" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);">
+        <div class="px-6 py-3 flex justify-between items-center border-b border-white/[0.03]">
+            <div>
+                <p id="ui-date" class="text-[10px] style="color: #6b7b6b;" font-mono tracking-tighter uppercase mb-0.5">2001.07</p>
+                <p id="ui-age" class="text-lg font-bold italic" style="color: #2e4a2e;">7岁</p>
+            </div>
+            <div class="flex gap-4 text-[9px] font-mono tempcolor1">
+                <div class="text-center">INT<p id="ui-int" style="color: #3a5a3a;">05</p></div>
+                <div class="text-center">STR<p id="ui-str" style="color: #3a5a3a;">05</p></div>
+                <div class="text-center">CHA<p id="ui-cha" style="color: #3a5a3a;">05</p></div>
+            </div>
+        </div>
+        <div class="h-6 flex items-center px-6 overflow-hidden">
+            <p id="destiny-watcher" class="text-[10px] font-bold italic opacity-0 transition-all duration-1000" style="color: #5a7a5a;"></p>
+        </div>
+    </header>
+
+    <main class="flex-1 relative overflow-hidden flex flex-col min-h-0">
+
+        <!-- 岁月 Tab -->
+        <section id="tab-story" class="flex-1 flex flex-col min-h-0">
+            <div id="month-nav" class="month-nav shrink-0">
+                <div class="month-title" id="month-title">—</div>
+                <div class="month-controls">
+                    <button id="prev-month-btn" onclick="goToPrevMonth()" disabled>上个月</button>
+                    <button id="next-month-btn" onclick="goToNextMonth()">下个月</button>
+                </div>
+            </div>
+            <div id="story-flow" class="custom-scroll p-6 flex-1"></div>
+        </section>
+
+        <!-- 伙伴 Tab -->
+        <section id="tab-npcs" class="hidden flex-1 flex flex-col min-h-0">
+            <div class="shrink-0 flex" style="border-bottom: 1px solid rgba(136,195,153,0.2); background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);">
+                <button id="subtab-network-btn" onclick="switchSubTab('network')" class="subtab-btn active">人际网络</button>
+                <button id="subtab-archive-btn" onclick="switchSubTab('archive')" class="subtab-btn">人物档案</button>
+            </div>
+            <div id="subtab-network" class="flex-1 custom-scroll p-6">
+                <div class="flex justify-between items-end mb-8">
+                    <h2 class="text-xl font-bold">人际网络</h2>
+                    <button onclick="openAddNPCModal()" class="text-[10px] px-3 py-1.5 rounded-lg transition-all" style="border: 1.5px solid rgba(136,195,153,0.4); color: #5a7a5a; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);" onmousedown="this.style.background='rgba(136,195,153,0.15)'" onmouseup="this.style.background='rgba(255,255,255,0.6)'">+ 记录新伙伴</button>
+                </div>
+                <div id="npc-list" class="space-y-4 pb-20"></div>
+            </div>
+            <div id="subtab-archive" class="hidden flex-1 custom-scroll p-6">
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold">人物档案</h2>
+                    <p class="text-[10px] style="color: #6b7b6b;" mt-1 tracking-wider">与你不再有交集或已故的人</p>
+                </div>
+                <div id="archive-list" class="space-y-3 pb-20"></div>
+            </div>
+        </section>
+
+        <!-- 系统 Tab -->
+        <section id="tab-system" class="hidden flex-1 custom-scroll p-6">
+            <div id="sys-home" class="space-y-4 pt-2">
+                <p class="text-[9px] style="color: #6b7b6b;" uppercase tracking-widest mb-8">系统设置</p>
+                <button onclick="openSysPanel('api')" class="sys-menu-btn">
+                    <div class="sys-menu-icon">⚙</div>
+                    <div class="flex-1 text-left">
+                        <div class="text-sm font-bold" style="color: #2e4a2e;">API 配置</div>
+                        <div class="text-[10px] tempcolor1 mt-0.5">接入神经网络,连接大语言模型</div>
+                    </div>
+                    <div class="style="color: #6b7b6b;" text-lg">›</div>
+                </button>
+                <button onclick="openSysPanel('save')" class="sys-menu-btn">
+                    <div class="sys-menu-icon">◈</div>
+                    <div class="flex-1 text-left">
+                        <div class="text-sm font-bold" style="color: #2e4a2e;">存读人生</div>
+                        <div class="text-[10px] tempcolor1 mt-0.5">保存或载入你的人生进度</div>
+                    </div>
+                    <div class="style="color: #6b7b6b;" text-lg">›</div>
+                </button>
+            </div>
+            <div id="sys-api" class="hidden space-y-4 pt-2">
+                <div class="flex items-center gap-3 mb-6">
+                    <button onclick="closeSysPanel()" class="text-sm transition-colors" style="color: #5a7a5a;" onmousedown="this.style.color='#88c399'" onmouseup="this.style.color='#5a7a5a'">← 返回</button>
+                    <p class="text-[9px] style="color: #6b7b6b;" uppercase tracking-widest">API 配置</p>
+                </div>
+                <div class="p-5 rounded-2xl" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(20px); border: 1.5px solid rgba(136,195,153,0.3); space-y-3">
+                    <input id="api-url" type="text" placeholder="Base URL(包含 /v1)" class="w-full p-4 rounded-xl text-xs" style="background: rgba(255,255,255,0.8); border: 1.5px solid rgba(136,195,153,0.4); color: #2e4a2e;">
+                    <input id="api-key" type="password" placeholder="API Key" class="w-full p-4 rounded-xl text-xs" style="background: rgba(255,255,255,0.8); border: 1.5px solid rgba(136,195,153,0.4); color: #2e4a2e;">
+                    <button onclick="testAndScanAPI()" class="w-full py-4 rounded-xl text-[10px] font-bold transition-all" style="background: linear-gradient(135deg, #88c399, #a8d08d); color: white; box-shadow: 0 4px 16px rgba(136,195,153,0.3);" onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform='scale(1)'">测试连接并同步模型</button>
+                    <div id="api-status-display"></div>
+                    <div id="model-grid" class="grid grid-cols-2 gap-2 mt-2 pb-4"></div>
+                </div>
+            </div>
+            <div id="sys-save" class="hidden space-y-4 pt-2">
+                <div class="flex items-center gap-3 mb-6">
+                    <button onclick="closeSysPanel()" class="text-sm transition-colors" style="color: #5a7a5a;" onmousedown="this.style.color='#88c399'" onmouseup="this.style.color='#5a7a5a'">← 返回</button>
+                    <p class="text-[9px] style="color: #6b7b6b;" uppercase tracking-widest">存读人生</p>
+                </div>
+                <div class="p-5 rounded-2xl" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(20px); border: 1.5px solid rgba(136,195,153,0.3);">
+                    <p class="text-[10px] tempcolor1 uppercase tracking-widest font-bold mb-4">保存当前人生</p>
+                    <div class="grid grid-cols-3 gap-2" id="save-slots"></div>
+                </div>
+                <div class="p-5 rounded-2xl" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(20px); border: 1.5px solid rgba(136,195,153,0.3); pb-16">
+                    <p class="text-[10px] tempcolor1 uppercase tracking-widest font-bold mb-4">载入人生</p>
+                    <div class="space-y-2" id="load-slots"></div>
+                    <p class="text-[9px] italic text-center pt-4" style="color: #6b7b6b;">载入后当前进度将被覆盖</p>
+                </div>
+                <div class="p-5 rounded-2xl" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(20px); border: 1.5px solid rgba(136,195,153,0.3); pb-16">
+                    <p class="text-[10px] tempcolor1 uppercase tracking-widest font-bold mb-4">备份人生</p>
+                    <div class="space-y-3">
+                        <button onclick="exportSave()" class="sys-menu-btn">
+                            <div class="sys-menu-icon">↓</div>
+                            <div class="flex-1 text-left">
+                                <div class="text-sm font-bold" style="color: #2e4a2e;">导出存档</div>
+                                <div class="text-[10px] tempcolor1 mt-0.5">将当前进度下载为文件,永久保存</div>
+                            </div>
+                        </button>
+                        <label class="sys-menu-btn cursor-pointer">
+                            <div class="sys-menu-icon">↑</div>
+                            <div class="flex-1 text-left">
+                                <div class="text-sm font-bold" style="color: #2e4a2e;">导入存档</div>
+                                <div class="text-[10px] tempcolor1 mt-0.5">从文件恢复之前的人生进度</div>
+                            </div>
+                            <input type="file" accept=".json" class="hidden" onchange="importSave(this)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- NPC 详情抽屉 -->
+    <div id="npc-drawer" class="drawer flex flex-col">
+        <div class="p-6 flex justify-between items-center border-b style="border-right: 1px solid rgba(136,195,153,0.4);"">
+            <div class="flex items-center gap-4">
+                <div onclick="triggerAvatarUpload()" class="cursor-pointer relative flex items-center justify-center w-12 h-12">
+                    <span id="d-avatar" class="text-4xl absolute"></span>
+                    <img id="d-avatar-img" class="w-12 h-12 rounded-full object-cover hidden absolute" alt="">
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="d-name" class="text-lg font-bold" style="color: #2e4a2e;"></h3>
+                        <button onclick="openFateChronicle()" class="text-[9px] px-2 py-0.5 rounded font-bold tracking-widest" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(136,195,153,0.4); color: #5a7a5a;">详情</button>
+                        <button onclick="openArchiveConfirm()" class="text-[9px] px-2 py-0.5 rounded font-bold tracking-widest" style="background: rgba(255,255,255,0.7); border: 1px solid rgba(136,195,153,0.4); color: #5a7a5a; backdrop-filter: blur(10px);">归档</button>
+                    </div>
+                    <p id="d-subtitle" class="text-[9px] style="color: #6b7b6b;" mt-1"></p>
+                </div>
+            </div>
+            <button onclick="closeNPC()" class="text-2xl tempcolor1 p-2">&times;</button>
+        </div>
+        <div id="d-content" class="flex-1 custom-scroll p-6 space-y-6">
+            <div class="info-card">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-[10px] font-bold style="color: #6b7b6b;" uppercase tracking-widest">关系状态</span>
+                    <span id="d-relation" class="text-lg font-bold" style="color: #2e4a2e;"></span>
+                </div>
+                <div class="relation-bar"><div id="d-relation-bar" class="relation-fill"></div></div>
+                <p id="d-relation-text" class="text-[10px] tempcolor1 mt-3 italic"></p>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold style="color: #6b7b6b;" mb-3 uppercase tracking-widest">人物标签</p>
+                <div id="d-traits" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="info-card">
+                <p class="text-[10px] font-bold style="color: #6b7b6b;" mb-3 uppercase tracking-widest">现在的TA</p>
+                <p id="d-current" class="text-sm leading-relaxed italic" style="color: #5a7a5a;"></p>
+            </div>
+            <div class="info-card">
+                <p class="text-[10px] font-bold style="color: #6b7b6b;" mb-3 uppercase tracking-widest">人物档案</p>
+                <p id="d-personality" class="text-[11px] style="color: #6b7b6b;" leading-relaxed font-light"></p>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold style="color: #6b7b6b;" mb-4 uppercase tracking-widest">最近六个月的人生</p>
+                <div id="d-chronicle" class="pl-4 space-y-4" style="border-left: 2px solid rgba(136,195,153,0.4);"></div>
+            </div>
+            <div class="pb-6"></div>
+        </div>
+    </div>
+
+    <!-- 新增 NPC 模态框 -->
+    <div id="add-npc-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2 class="modal-title">记录新的伙伴</h2>
+            <form class="modal-form" onsubmit="submitAddNPC(event)">
+                <div class="form-group"><label class="form-label">姓名</label><input type="text" id="modal-name" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">性别</label>
+                    <div class="form-radio-group">
+                        <div class="form-radio-option"><input type="radio" id="modal-gender-male" name="gender" value="男" checked><label for="modal-gender-male" class="form-radio-label">男</label></div>
+                        <div class="form-radio-option"><input type="radio" id="modal-gender-female" name="gender" value="女"><label for="modal-gender-female" class="form-radio-label">女</label></div>
+                    </div>
+                </div>
+                <div class="form-group"><label class="form-label">年龄</label><input type="number" id="modal-age" class="form-input"></div>
+                <div class="form-group"><label class="form-label">性格特征</label><input type="text" id="modal-traits" class="form-input" placeholder="如:活泼、内敛、坚强..."></div>
+                <div class="form-group"><label class="form-label">人物描述</label><input type="text" id="modal-personality" class="form-input" placeholder="简短描述这个人..."></div>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn cancel" onclick="closeAddNPCModal()">取消</button>
+                    <button type="submit" class="modal-btn confirm">记录</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <nav class="nav-bar flex shrink-0">
+        <div onclick="switchTab('story', this)" class="nav-item active">岁月</div>
+        <div onclick="switchTab('npcs', this)" class="nav-item">伙伴</div>
+        <div onclick="switchTab('system', this)" class="nav-item">系统</div>
+    </nav>
+
+    <script>
+    // ===== 游戏状态 =====
+    let gameState = {
+        player: { 
+            name: "", 
+            gender: "",
+            pastLifeMemories: {} // {npcName: {firstMet: true, fragments: []}}
+        },
+        date: { year: 2089, month: 7, age: 7 },
+        stats: { int: 7, str: 7, cha: 7 },
+        isFirstMonth: true,
+        npcs: {
+            "李妈妈": {
+                avatar: "👵", gender: "女", age: 48,
+                traits: ["坚强", "善良", "隐忍"],
+                relation: 20, relationType: "family", chronicle: [],
+                currentStatus: "撑持着福利院的一切,鬓角已有白发",
+                personalityNote: "她用行动诠释着什么是母爱。无论多苦,脸上从不缺少温暖的笑容。孤儿们是她留在这世上的全部意义。",
+                isArchived: false,
+                stats: null, relations: {},
+                familyStatus: "孤儿", education: null, career: "福利院院长", wealth: null
+            },
+            "白安": {
+                avatar: "👦", gender: "男", age: 7,
+                traits: ["自闭", "敏感", "倔强"],
+                relation: 15, relationType: "friend", chronicle: [],
+                currentStatus: "总是一个人坐在院子角落",
+                personalityNote: "他就像一只受伤的动物,渴望被看见,又害怕被伤害。沉默是他唯一会的语言。",
+                isArchived: false,
+                stats: null, relations: {},
+                familyStatus: "孤儿", education: null, career: null, wealth: null
+            },
+            "沈倩": {          
+                avatar: "👧", 
+                gender: "女", 
+                age: 9,
+                traits: ["独立", "聪慧", "温柔"],
+                relation: 18, 
+                relationType: "friend", 
+                chronicle: [],
+                currentStatus: "和你在福利院一起生活,她比你大两岁,总是照顾你",
+                personalityNote: "她很少提起自己的家人,但你能感觉到她心里藏着事。她很独立,也很坚强。",
+                isArchived: false,
+                stats: null, 
+                relations: {},
+                familyStatus: "孤儿", 
+                education: null, 
+                career: null, 
+                wealth: null
+                }
+        },
+        archives: {},
+        selectedModel: localStorage.getItem('game-model') || "",
+        historyMonths: [], 
+        viewHistoryIndex: -1,
+        currentEditingNPC: null,
+        apiConnected: false
+    };
+
+// ===== 核心函数库 =====
+    function getDetailedRelationStatus(npc) {
+    const r = npc.relation;
+    if (r < -30) return "死敌";
+    if (r < 0) return "仇视";
+    if (r < 30) return "陌生";
+    if (r < 50) return "相识";
+    if (r < 60) return "熟悉";
+    if (r < 70) return "好友";
+    if (r < 80) return "知己";
+    
+    // 80-100需要判断是否爱情线
+    if (npc.relationType === 'love' || npc.relationType === 'romance') {
+        // 爱情线
+        if (r < 90) {
+            return "挚爱"; // 80-90未表白或表白被拒，一直显示挚爱
+        } else {
+            // 90-100
+            if (npc.isMarried) return "夫妻";
+            return "爱人"; // 已表白但未婚
+        }
+    } else {
+        // 友情线
+        return "至交"; // 80-100都是至交
+    }
+}
+
+    function getNPCRelationLabel(val) {
+        if (val >= 85) return "挚友";
+        if (val >= 70) return "亲近";
+        if (val >= 50) return "友好";
+        if (val >= 30) return "普通";
+        if (val >= 10) return "冷淡";
+        return "陌路";
+    }
+
+    function getPlayerStatCap(age) {
+        if (age <= 10) return 30;
+        if (age <= 18) return 70;
+        return 100;
+    }
+
+    function getNPCStatCap(npc) {
+        const age = npc.age || 7;
+        if (age <= 10) return 35;
+        if (age <= 18) return 75;
+        return 100;
+    }
+
+    function buildNPCTagsHTML(npc) {
+        let tags = [];
+        if (npc.familyStatus) tags.push(`<span class="npc-tag family">${npc.familyStatus}</span>`);
+        if (npc.education) tags.push(`<span class="npc-tag education">${npc.education}</span>`);
+        if (npc.career) tags.push(`<span class="npc-tag career">${npc.career}</span>`);
+        if (npc.wealth && (npc.wealth.cash || npc.wealth.houses || npc.wealth.cars)) {
+            let wealthStr = '';
+            if (npc.wealth.cash) wealthStr += `${npc.wealth.cash}w `;
+            if (npc.wealth.houses) wealthStr += `房×${npc.wealth.houses} `;
+            if (npc.wealth.cars) wealthStr += `车×${npc.wealth.cars}`;
+            if (wealthStr) tags.push(`<span class="npc-tag wealth">${wealthStr.trim()}</span>`);
+        }
+        return tags.join('');
+    }
+
+    function getLastSixMonths() {
+        let y = gameState.date.year, m = gameState.date.month, res = [];
+        for (let i = 0; i < 6; i++) {
+            res.unshift(`${y}.${String(m).padStart(2,'0')}`);
+            m--; if (m < 1) { m = 12; y--; }
+        }
+        return res;
+    }
+
+    function triggerWatcher(text) {
+        const el = document.getElementById('destiny-watcher');
+        el.innerText = text;
+        el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+        setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 4000);
+    }
+
+    function applyPlayerStatChange(changes) {
+        const cap = getPlayerStatCap(gameState.date.age);
+        for (let k in changes) {
+            const key = k.toLowerCase();
+            if (gameState.stats.hasOwnProperty(key)) {
+                gameState.stats[key] = Math.max(0, Math.min(cap, gameState.stats[key] + changes[k]));
+            }
+        }
+    }
+
+    function generateNPCStats(npc) {
+        const age = npc.age || 7;
+        const traits = (npc.traits || []).join('') + (npc.personalityNote || '');
+        const cap = getNPCStatCap(npc);
+        let base = age <= 10 ? 15 : age <= 18 ? 50 : 72;
+        let int_v = base, str_v = base, cha_v = base;
+        if (/聪明|智慧|博学|读书|学霸|冷静|理性/.test(traits)) int_v += 10;
+        if (/强壮|健壮|运动|武|力气|勤劳/.test(traits)) str_v += 10;
+        if (/热情|活泼|魅力|善良|温柔|外向|开朗/.test(traits)) cha_v += 10;
+        if (/内向|自闭|冷漠|孤僻|沉默/.test(traits)) cha_v -= 8;
+        if (/坚强|勇敢|刚毅|倔强/.test(traits)) str_v += 6;
+        if (/敏感|脆弱|懦弱/.test(traits)) { str_v -= 5; int_v += 3; }
+        if (/隐忍|深沉/.test(traits)) { int_v += 5; cha_v -= 3; }
+        int_v += Math.floor(Math.random() * 17) - 8;
+        str_v += Math.floor(Math.random() * 17) - 8;
+        cha_v += Math.floor(Math.random() * 17) - 8;
+        return {
+            int: Math.max(1, Math.min(cap, int_v)),
+            str: Math.max(1, Math.min(cap, str_v)),
+            cha: Math.max(1, Math.min(cap, cha_v))
+        };
+    }
+
+    function ensureNPCStats(name) {
+        const npc = gameState.npcs[name];
+        if (!npc) return;
+        if (!npc.stats) npc.stats = generateNPCStats(npc);
+        if (!npc.relations) npc.relations = {};
+        if (!npc.relationType) npc.relationType = 'friend';
+        if (!npc.familyStatus) npc.familyStatus = "孤儿";
+        if (!npc.education) npc.education = null;
+        if (!npc.career) npc.career = null;
+        if (!npc.wealth) npc.wealth = null;
+    }
+
+    function renderPastLifeEcho(content) {
+        return `<div class="past-life-echo fade-in">${content}</div>`;
+    }
+
+    // ===== 归档系统 =====
+    let _archivingName = null;
+
+    function openArchiveConfirm() {
+        const name = document.getElementById('d-name').innerText;
+        if (!name || !gameState.npcs[name]) return;
+        _archivingName = name;
+        document.getElementById('archive-confirm-name').innerText = name;
+        document.getElementById('archive-confirm-overlay').classList.add('show');
+    }
+
+    function closeArchiveConfirm() {
+        document.getElementById('archive-confirm-overlay').classList.remove('show');
+        _archivingName = null;
+    }
+
+    function confirmArchive(reason) {
+        if (!_archivingName) return;
+        const name = _archivingName;
+        closeArchiveConfirm();
+        archiveNPC(name, reason);
+        closeNPC();
+        switchTab('npcs', document.querySelectorAll('.nav-item')[1]);
+        setTimeout(() => switchSubTab('archive'), 150);
+    }
+
+    function archiveNPC(name, reason) {
+        if (!gameState.npcs[name]) return;
+        ensureNPCStats(name);
+        gameState.archives[name] = {
+            ...JSON.parse(JSON.stringify(gameState.npcs[name])),
+            archiveDate: `${gameState.date.year}.${String(gameState.date.month).padStart(2,'0')}`,
+            archiveReason: reason,
+            summary: null
+        };
+        gameState.npcs[name].isArchived = true;
+        updateUI();
+    }
+
+    function openArchiveDetail(name) {
+        const archive = gameState.archives[name];
+        if (!archive) return;
+        const avatarEl = document.getElementById('archive-detail-avatar');
+        if (archive.customAvatar) {
+            avatarEl.innerHTML = `<img src="${archive.customAvatar}" style="width:80px;height:80px;border-radius:12px;object-fit:cover;">`;
+        } else {
+            avatarEl.innerText = archive.avatar;
+            avatarEl.style.fontSize = '4rem';
+        }
+        document.getElementById('archive-detail-name').innerText = name;
+        const rText = archive.archiveReason === 'departed' ? '已故' : '陌路';
+        document.getElementById('archive-detail-info').innerText = `${archive.gender} | ${archive.age}岁 | ${rText} | 归档于 ${archive.archiveDate}`;
+        document.getElementById('archive-detail-modal').classList.add('show');
+        if (!archive.summary) generateArchiveSummary(name);
+        else document.getElementById('archive-detail-summary-container').innerHTML = `<div class="archive-detail-summary">${archive.summary}</div>`;
+    }
+
+    function closeArchiveDetail() {
+        document.getElementById('archive-detail-modal').classList.remove('show');
+    }
+
+    async function generateArchiveSummary(name) {
+        const archive = gameState.archives[name];
+        if (!archive) return;
+        const url = localStorage.getItem('game-url'), key = localStorage.getItem('game-key');
+        if (!url || !key || !gameState.selectedModel) {
+            const s = `我叫${name},是${gameState.player.name}生命中的过客。我们曾有过相聚,但最终还是走散了。希望在另一个时空,我们还能再见。`;
+            archive.summary = s;
+            document.getElementById('archive-detail-summary-container').innerHTML = `<div class="archive-detail-summary">${s}</div>`;
+            return;
+        }
+        document.getElementById('archive-detail-summary-container').innerHTML = `<div class="archive-generating">生成总结中...</div>`;
+        const chronicleText = archive.chronicle.map(e => e.text).join(';');
+        const sysPrompt = `你是${name},一个在${gameState.player.name}生命中出现过的人。请用第一人称写出你的人生总结,基于这些经历:${chronicleText}。字数在800-1500之间,富有情感,深刻反思。用"我"的视角回顾与${gameState.player.name}的相遇、相处和最终的分离或离世。`;
+        try {
+            const res = await fetch(`${url}/chat/completions`, {
+                method: 'POST',
+                headers: {'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json'},
+                body: JSON.stringify({ model: gameState.selectedModel, messages: [{role:"system",content:sysPrompt},{role:"user",content:"写出我的人生总结"}], temperature: 0.75, max_tokens: 2000 })
+            });
+            const data = await res.json();
+            let s = data.choices[0].message.content.trim().replace(/^["']|["']$/g,'');
+            archive.summary = s;
+            document.getElementById('archive-detail-summary-container').innerHTML = `<div class="archive-detail-summary">${s}</div>`;
+        } catch(e) {
+            const s = `我叫${name},曾在${gameState.player.name}的生命中留下痕迹。无论是相聚还是分离,这些回忆都将永远闪闪发光。`;
+            archive.summary = s;
+            document.getElementById('archive-detail-summary-container').innerHTML = `<div class="archive-detail-summary">${s}</div>`;
+        }
+    }
+
+    function toggleArchiveExpand(name) {
+        const card = document.getElementById(`archive-card-${name}`);
+        if (card) card.classList.toggle('expanded');
+    }
+
+    function openAddNPCModal() { document.getElementById('add-npc-modal').classList.add('show'); }
+    function closeAddNPCModal() { document.getElementById('add-npc-modal').classList.remove('show'); }
+
+    function submitAddNPC(event) {
+        event.preventDefault();
+        const name = document.getElementById('modal-name').value.trim();
+        const gender = document.querySelector('input[name="gender"]:checked').value;
+        const newNPC = {
+            avatar: gender === '男' ? "👦" : "👧",
+            gender, age: parseInt(document.getElementById('modal-age').value) || gameState.date.age,
+            traits: [document.getElementById('modal-traits').value || "普通"],
+            relation: 10, relationType: 'friend', chronicle: [],
+            currentStatus: "新出现的人",
+            personalityNote: document.getElementById('modal-personality').value || "一个在你生命里留下痕迹的人。",
+            relations: {}, isArchived: false, stats: null,
+            familyStatus: "孤儿", education: null, career: null, wealth: null
+        };
+        newNPC.stats = generateNPCStats(newNPC);
+        gameState.npcs[name] = newNPC;
+        closeAddNPCModal(); updateUI();
+    }
+
+    function openFateChronicle() {
+        const name = document.getElementById('d-name').innerText;
+        const n = gameState.npcs[name]; if (!n) return;
+        ensureNPCStats(name);
+        document.getElementById('fc-int').innerText = String(n.stats.int).padStart(2,'0');
+        document.getElementById('fc-str').innerText = String(n.stats.str).padStart(2,'0');
+        document.getElementById('fc-cha').innerText = String(n.stats.cha).padStart(2,'0');
+        let relHtml = Object.keys(n.relations).map(t =>
+            `<div class="flex justify-between items-center p-3 rounded-lg" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1.5px solid rgba(136,195,153,0.3);"><span class="text-sm font-bold" style="color: #2e4a2e;">${t}</span><span class="text-xs font-bold" style="color: #88c399; background: rgba(136,195,153,0.15); padding: 2px 8px; border-radius: 4px;">${n.relations[t]}</span></div>`
+        ).join('');
+        if (!relHtml) relHtml = `<div class="text-[10px] style="color: #6b7b6b;" italic text-center py-4">暂无明确的伙伴记录...</div>`;
+        document.getElementById('fc-network').innerHTML = relHtml;
+        document.getElementById('fate-chronicle-modal').classList.add('show');
+    }
+    function closeFateChronicle() { document.getElementById('fate-chronicle-modal').classList.remove('show'); }
+
+    function switchSubTab(tab) {
+        ['network','archive'].forEach(t => {
+            document.getElementById('subtab-'+t).classList.add('hidden');
+            document.getElementById('subtab-'+t+'-btn').classList.remove('active');
+        });
+        document.getElementById('subtab-'+tab).classList.remove('hidden');
+        document.getElementById('subtab-'+tab+'-btn').classList.add('active');
+    }
+
+    function pushMonthToHistory(obj) {
+        gameState.historyMonths.push(obj);
+        while (gameState.historyMonths.length > 2) gameState.historyMonths.shift();
+        gameState.viewHistoryIndex = gameState.historyMonths.length - 1;
+        renderMonth(); updateMonthNavButtons();
+    }
+    
+    function updateMonthNavButtons() {
+        document.getElementById('prev-month-btn').disabled = !(gameState.viewHistoryIndex > 0);
+        document.getElementById('next-month-btn').disabled = !(gameState.viewHistoryIndex < gameState.historyMonths.length - 1);
+    }
+
+    function renderMonth() {
+        const flow = document.getElementById('story-flow');
+        flow.innerHTML = '';
+        if (!gameState.historyMonths.length || gameState.viewHistoryIndex < 0) {
+            document.getElementById('month-title').innerText = "—"; return;
+        }
+        const m = gameState.historyMonths[gameState.viewHistoryIndex];
+        document.getElementById('month-title').innerText = `${m.year}.${String(m.month).padStart(2,'0')}`;
+        const events = m.events || [];
+        const isLatest = gameState.viewHistoryIndex === gameState.historyMonths.length - 1;
+
+        events.forEach((ev, idx) => {
+            const div = document.createElement('div');
+            div.className = "fade-in space-y-4 mb-8";
+            let html = '';
+            
+            if (ev.past_life_echo) {
+                html += renderPastLifeEcho(ev.past_life_echo);
+            }
+            
+            // 处理story：将换行符转换为段落
+            const storyText = ev.story || "时光匆匆流逝。";
+            const storyParagraphs = storyText.split('\n\n').filter(p => p.trim());
+            storyParagraphs.forEach(para => {
+                html += `<p class="text-[15px] leading-relaxed font-light mb-4" style="color: #3a5a3a;">${para.trim()}</p>`;
+            });
+            
+            if (ev.butterfly_effect) {
+                html += `<div class="butterfly-hint">${ev.butterfly_effect}</div>`;
+            }
+            
+            if (ev.selectedOption) {
+                html += `<div class="choice-result fade-in mt-4"><div class="choice-result-label">▪ 你的抉择</div><div class="choice-result-text">${ev.selectedOption.text}</div>${ev.selectedOption.result ? `<div class="choice-result-consequence">${ev.selectedOption.result}</div>` : ''}</div>`;
+            }
+            div.innerHTML = html;
+            if (Array.isArray(ev.options) && ev.options.length > 0 && !ev.selectedOption && isLatest) {
+                const od = document.createElement('div');
+                od.className = "mt-4 space-y-2 fade-in";
+                ev.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "choice-btn w-full";
+                    btn.innerHTML = `<div>${opt.text}</div>`;
+                    btn.onclick = () => handleInlineChoice(idx, opt);
+                    od.appendChild(btn);
+                });
+                div.appendChild(od);
+            }
+            flow.appendChild(div);
+            if (idx < events.length - 1) {
+                const sep = document.createElement('div'); sep.className = 'event-divider'; flow.appendChild(sep);
+            }
+        });
+
+        const hasPending = events.some(e => Array.isArray(e.options) && e.options.length > 0 && !e.selectedOption);
+        if (isLatest && !hasPending) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'pb-12 pt-6';
+            const btn = document.createElement('button');
+            btn.id = 'advance-btn';
+            btn.className = 'w-full py-5 border-dashed rounded-2xl text-[11px] font-bold tracking-[0.4em] transition-all active:scale-95';
+btn.style = 'border: 2px dashed rgba(136,195,153,0.4); color: #5a7a5a; background: rgba(255,255,255,0.5);';
+btn.onmouseover = () => { btn.style.borderColor = '#88c399'; btn.style.color = '#88c399'; };
+btn.onmouseout = () => { btn.style.borderColor = 'rgba(136,195,153,0.4)'; btn.style.color = '#5a7a5a'; };
+            btn.textContent = '岁月流逝';
+            btn.onclick = () => { advanceMonth(); nextMonthAI(); };
+            wrapper.appendChild(btn);
+            flow.appendChild(wrapper);
+        }
+    }
+
+    function handleInlineChoice(idx, opt) {
+        const cm = gameState.historyMonths[gameState.viewHistoryIndex];
+        if (!cm || !cm.events[idx]) return;
+        
+        // 保存选择
+        cm.events[idx].selectedOption = opt;
+        
+        // ✅ 核心改进：检查是否有预设的剧情
+        const hasPresetResult = opt.result && opt.result.trim() && opt.result !== "正在生成后续剧情...";
+        
+        if (hasPresetResult) {
+            // 有预设剧情，直接使用
+            console.log('✅ 使用预设剧情 (' + opt.result.length + ' 字)');
+            cm.events[idx].selectedOption.result = opt.result;
+        } else {
+            // 没有预设剧情，显示加载状态，准备调用AI
+            console.log('🔄 准备生成AI剧情');
+            cm.events[idx].selectedOption.result = "正在生成后续剧情...";
+        }
+        
+        // 立即刷新显示
+        renderMonth();
+        
+        // 应用效果
+        if (opt.effect) {
+            if (opt.effect.stats) applyPlayerStatChange(opt.effect.stats);
+            if (opt.effect.relation) {
+                for (let k in opt.effect.relation) {
+                    if (gameState.npcs[k] && !gameState.npcs[k].isArchived) {
+                        gameState.npcs[k].relation = Math.max(-100, Math.min(100, gameState.npcs[k].relation + opt.effect.relation[k]));
+                    }
+                }
+            }
+        }
+        if (opt.watcher) triggerWatcher(opt.watcher);
+        
+        // 只有在没有预设剧情时才调用AI生成
+        if (!hasPresetResult) {
+            generateChoiceResult(idx, opt);
+        } else {
+            console.log('✅ 已显示预设剧情，跳过AI生成');
+            updateUI(); // 刷新UI显示最新好感度等
+        }
+    }
+    
+    async function generateChoiceResult(eventIdx, opt) {
+        const url = localStorage.getItem('game-url'), key = localStorage.getItem('game-key');
+        if (!url || !key || !gameState.selectedModel) {
+            // 如果没配置API，显示默认结果或占位符
+            const cm = gameState.historyMonths[gameState.viewHistoryIndex];
+            cm.events[eventIdx].selectedOption.result = opt.result || "你做出了选择。";
+            updateUI(); 
+            renderMonth();
+            return;
+        }
+        
+        // 显示加载状态
+        const cm = gameState.historyMonths[gameState.viewHistoryIndex];
+        cm.events[eventIdx].selectedOption.result = "生成中...";
+        renderMonth();
+        
+        // 构建上下文
+        const event = cm.events[eventIdx];
+        const playerCtx = `${gameState.player.name}(${gameState.player.gender},${gameState.date.age}岁) INT:${gameState.stats.int} STR:${gameState.stats.str} CHA:${gameState.stats.cha}`;
+        
+        const prompt = `背景:${event.story.substring(0, 200)}
+
+玩家选择:"${opt.text}"
+
+请生成选择后的剧情发展(150-250字):
+- 用"你"的视角
+- 具体场景,感官细节
+- 使用\\n\\n分段,每1-2句话换行
+- 克制文笔,不煽情
+- 不要重复选项内容
+- 展现选择带来的直接后果
+
+只返回剧情文本。`;
+
+        try {
+            const res = await fetch(`${url}/chat/completions`, {
+                method: 'POST',
+                headers: {'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    model: gameState.selectedModel,
+                    messages: [
+                        {role:"system", content:`你是故事生成AI。当前玩家:${playerCtx}`},
+                        {role:"user", content:prompt}
+                    ],
+                    temperature: 0.8,
+                    max_tokens: 400
+                })
+            });
+            const data = await res.json();
+            const result = data.choices[0].message.content.trim();
+            
+            cm.events[eventIdx].selectedOption.result = result;
+            renderMonth();
+        } catch(e) {
+            console.error("生成选择结果失败:", e);
+            cm.events[eventIdx].selectedOption.result = opt.result || "你做出了选择，生活继续向前。";
+            renderMonth();
+        }
+    }
+
+    function openSysPanel(panel) {
+        document.getElementById('sys-home').classList.add('hidden');
+        document.getElementById('sys-api').classList.add('hidden');
+        document.getElementById('sys-save').classList.add('hidden');
+        document.getElementById('sys-' + panel).classList.remove('hidden');
+        if (panel === 'save') renderSaveLoad();
+        if (panel === 'api') {
+            const savedUrl = localStorage.getItem('game-url');
+            const savedKey = localStorage.getItem('game-key');
+            if (savedUrl) document.getElementById('api-url').value = savedUrl;
+            if (savedKey) document.getElementById('api-key').value = savedKey;
+            updateAPIStatus();
+        }
+    }
+
+    function closeSysPanel() {
+        document.getElementById('sys-api').classList.add('hidden');
+        document.getElementById('sys-save').classList.add('hidden');
+        document.getElementById('sys-home').classList.remove('hidden');
+    }
+
+    function updateAPIStatus(status = null) {
+        const display = document.getElementById('api-status-display');
+        if (!display) return;
+        
+        if (status === 'testing') {
+            display.innerHTML = '<div class="api-status testing">正在测试连接...</div>';
+        } else if (status === 'connected') {
+            display.innerHTML = '<div class="api-status connected">连接成功</div>';
+            gameState.apiConnected = true;
+        } else if (status === 'disconnected') {
+            display.innerHTML = '<div class="api-status disconnected">连接失败,请检查配置</div>';
+            gameState.apiConnected = false;
+        } else {
+            if (gameState.apiConnected) {
+                display.innerHTML = '<div class="api-status connected">已连接</div>';
+            } else {
+                display.innerHTML = '<div class="api-status disconnected">未配置</div>';
+            }
+        }
+    }
+
+    async function testAndScanAPI() {
+        const url = document.getElementById('api-url').value, key = document.getElementById('api-key').value;
+        if (!url || !key) {
+            triggerWatcher('请填写完整的API配置');
+            return;
+        }
+        
+        localStorage.setItem('game-url', url);
+        localStorage.setItem('game-key', key);
+        
+        updateAPIStatus('testing');
+        
+        try {
+            const res = await fetch(`${url}/models`, { 
+                headers: {'Authorization': `Bearer ${key}`}
+            });
+            
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            
+            const data = await res.json();
+            
+            if (!data.data || !Array.isArray(data.data)) {
+                throw new Error('返回数据格式错误');
+            }
+            
+            updateAPIStatus('connected');
+            triggerWatcher('API连接成功');
+            
+            document.getElementById('model-grid').innerHTML = data.data.slice(0,8).map(m =>
+                `<button onclick="selectModel('${m.id}',this)" class="p-3 rounded-xl text-[9px] truncate" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1.5px solid ${gameState.selectedModel===m.id?'#88c399':'rgba(136,195,153,0.4)'}; color: ${gameState.selectedModel===m.id?'#2e4a2e':'#5a7a5a'};">`
+            ).join('');
+            
+        } catch(e) {
+            updateAPIStatus('disconnected');
+            triggerWatcher("连接失败: " + e.message);
+            console.error('API测试失败:', e);
+        }
+    }
+
+    const SAVE_PREFIX = 'sb_save_';
+    const SAVE_SLOTS = 3;
+
+    function getSaveData(slot) {
+        try { return JSON.parse(localStorage.getItem(SAVE_PREFIX + slot)); }
+        catch { return null; }
+    }
+
+    function renderSaveLoad() {
+        const saveEl = document.getElementById('save-slots');
+        let saveHtml = '';
+        for (let i = 1; i <= SAVE_SLOTS; i++) {
+            const data = getSaveData(i);
+            if (data) {
+                saveHtml += `<button class="save-slot has-data" onclick="saveGame(${i})">
+                    <div class="save-slot-num">存档 ${i}</div>
+                    <div class="save-slot-name">${data.playerName || '未知'}</div>
+                    <div class="save-slot-date">${data.saveDate || ''}</div>
+                    <div style="font-size:9px;color:#3f3f46;margin-top:2px;">${data.dateStr || ''}</div>
+                </button>`;
+            } else {
+                saveHtml += `<button class="save-slot" onclick="saveGame(${i})">
+                    <div class="save-slot-num">存档 ${i}</div>
+                    <div class="save-slot-empty">+</div>
+                    <div class="save-slot-date">空</div>
+                </button>`;
+            }
+        }
+        saveEl.innerHTML = saveHtml;
+
+        const loadEl = document.getElementById('load-slots');
+        let loadHtml = '';
+        let hasAny = false;
+        for (let i = 1; i <= SAVE_SLOTS; i++) {
+            const data = getSaveData(i);
+            if (data) {
+                hasAny = true;
+                loadHtml += `<div class="load-item">
+                    <div class="load-item-info">
+                        <div class="load-item-name">${data.playerName || '未知'} · ${data.dateStr || ''}</div>
+                        <div class="load-item-meta">存档${i} · 保存于 ${data.saveDate || '未知时间'} · ${data.npcCount || 0}位伙伴</div>
+                    </div>
+                    <button class="load-item-btn" onclick="loadGame(${i})">载入</button>
+                    <button class="load-item-del" onclick="deleteSave(${i})">删除</button>
+                </div>`;
+            }
+        }
+        if (!hasAny) loadHtml = '<p class="text-[10px] italic text-center py-6" style="color: #6b7b6b;">尚无存档记录</p>';
+        loadEl.innerHTML = loadHtml;
+    }
+
+    function saveGame(slot) {
+        if (!gameState.player.name) {
+            alert('还没有开始游戏,无法保存。'); return;
+        }
+        const now = new Date();
+        const saveDate = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const payload = {
+            playerName: gameState.player.name,
+            saveDate,
+            dateStr: `${gameState.date.year}.${String(gameState.date.month).padStart(2,'0')} ${gameState.date.age}岁`,
+            npcCount: Object.keys(gameState.npcs).filter(k => !gameState.npcs[k].isArchived).length,
+            state: JSON.stringify(gameState)
+        };
+        localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(payload));
+        renderSaveLoad();
+        triggerWatcher(`人生进度已保存至存档 ${slot}`);
+    }
+
+    function loadGame(slot) {
+        const data = getSaveData(slot);
+        if (!data || !data.state) { alert('存档数据损坏。'); return; }
+        try {
+            const saved = JSON.parse(data.state);
+            Object.assign(gameState, saved);
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('prologue-screen').style.display = 'none';
+            document.getElementById('main-header').classList.remove('opacity-0');
+            switchTab('story', document.querySelectorAll('.nav-item')[0]);
+            closeSysPanel();
+            updateUI();
+            renderMonth();
+            updateMonthNavButtons();
+            triggerWatcher(`欢迎回来,${gameState.player.name}`);
+        } catch(e) {
+            alert('载入失败:' + e.message);
+        }
+    }
+
+    function deleteSave(slot) {
+        localStorage.removeItem(SAVE_PREFIX + slot);
+        renderSaveLoad();
+    }
+
+    function exportSave() {
+        if (!gameState.player.name) {
+            triggerWatcher('还没有开始游戏,无法导出。'); return;
+        }
+        const now = new Date();
+        const dateTag = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+        const filename = `第二次呼吸_${gameState.player.name}_${gameState.date.year}年${gameState.date.age}岁_${dateTag}.json`;
+        const payload = {
+            version: 1,
+            exportTime: now.toLocaleString('zh-CN'),
+            playerName: gameState.player.name,
+            gameDate: `${gameState.date.year}.${String(gameState.date.month).padStart(2,'0')} | ${gameState.date.age}岁`,
+            state: gameState
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+        triggerWatcher('人生进度已导出,妥善保存。');
+    }
+
+    function importSave(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const payload = JSON.parse(e.target.result);
+                const saved = payload.state || payload;
+                if (!saved.player || !saved.player.name) throw new Error('存档格式不正确');
+                Object.assign(gameState, saved);
+                Object.keys(gameState.npcs).forEach(k => ensureNPCStats(k));
+                document.getElementById('setup-screen').style.display = 'none';
+                document.getElementById('prologue-screen').style.display = 'none';
+                document.getElementById('main-header').classList.remove('opacity-0');
+                switchTab('story', document.querySelectorAll('.nav-item')[0]);
+                closeSysPanel();
+                updateUI();
+                renderMonth();
+                updateMonthNavButtons();
+                triggerWatcher(`欢迎回来,${gameState.player.name}。时光从未停止。`);
+            } catch(err) {
+                triggerWatcher('导入失败:文件格式不正确');
+                console.error(err);
+            }
+            input.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function updateUI() {
+        document.getElementById('ui-int').innerText = String(gameState.stats.int).padStart(2,'0');
+        document.getElementById('ui-str').innerText = String(gameState.stats.str).padStart(2,'0');
+        document.getElementById('ui-cha').innerText = String(gameState.stats.cha).padStart(2,'0');
+        document.getElementById('ui-date').innerText = `${gameState.date.year}.${String(gameState.date.month).padStart(2,'0')}`;
+        document.getElementById('ui-age').innerText = `${gameState.date.age}岁`;
+
+        document.getElementById('npc-list').innerHTML = Object.keys(gameState.npcs)
+            .filter(k => !gameState.npcs[k].isArchived)
+            .map(name => {
+                const n = gameState.npcs[name];
+                const av = n.customAvatar ? `<img src="${n.customAvatar}" class="w-10 h-10 rounded-full object-cover">` : `<span class="text-2xl">${n.avatar}</span>`;
+                const npcRelTags = Object.keys(n.relations || {})
+                    .filter(t => t !== gameState.player.name && gameState.npcs[t] && !gameState.npcs[t].isArchived)
+                    .map(t => {
+                        const val = typeof n.relations[t] === 'number' ? n.relations[t] : 0;
+                        if (val < 30) return null;
+                        const label = getNPCRelationLabel(val);
+                        return `<span style="font-size:8px;padding:2px 6px;background:#1c1c1e;border:1px solid #3f3f46;border-radius:4px;color:#71717a;margin-left:4px;">${t} · ${label}</span>`;
+                    }).filter(Boolean).join('');
+
+                const tagsHTML = buildNPCTagsHTML(n);
+
+                return `<div class="npc-card" onclick="openNPC('${name}')">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center gap-3">${av}
+                            <div>
+                                <div class="text-sm font-bold" style="color: #2e4a2e;">${name}${npcRelTags}</div>
+                                <div class="text-[9px] style="color: #6b7b6b;" mt-0.5">${n.gender} | ${n.age}岁</div>
+                                <div class="npc-tag-group">${tagsHTML}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs font-bold" style="color: #3a5a3a;">${n.relation}</div>
+                            <div class="text-[8px] style="color: #6b7b6b;"">${getDetailedRelationStatus(n)}</div>
+                        </div>
+                    </div>
+                    <div class="relation-bar mb-3"><div class="relation-fill" style="width:${Math.max(0, (n.relation + 100) / 2)}%"></div></div>
+                    <p class="text-[9px] tempcolor1 italic line-clamp-2">${n.currentStatus}</p>
+                </div>`;
+            }).join('');
+
+        const archiveKeys = Object.keys(gameState.archives);
+        document.getElementById('archive-list').innerHTML = archiveKeys.length === 0
+            ? `<p class="text-[10px] italic text-center pt-10" style="color: #6b7b6b;">尚无归档记录</p>`
+            : archiveKeys.map(name => {
+                const a = gameState.archives[name];
+                const rText = a.archiveReason === 'departed' ? '已故' : '陌路';
+                const rClass = a.archiveReason === 'departed' ? 'departed' : 'lost';
+                const av = a.customAvatar ? `<img src="${a.customAvatar}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">` : `<span style="font-size:2.2rem;">${a.avatar}</span>`;
+                const sharedMems = a.chronicle.filter(e => e.withPlayer).slice(-4);
+                return `<div class="archive-card" id="archive-card-${name}">
+                    <div class="archive-header" onclick="toggleArchiveExpand('${name}')">
+                        <div>${av}</div>
+                        <div class="archive-basic flex-1">
+                            <div class="archive-name">${name}<span class="archive-status ${rClass}">${rText}</span></div>
+                            <div class="archive-info">${a.gender} | ${a.age}岁 | 归档于 ${a.archiveDate}</div>
+                        </div>
+                        <div class="archive-toggle">▼</div>
+                    </div>
+                    <div class="archive-content">
+                        <div class="archive-content-inner">
+                            <div class="archive-stats">
+                                <div class="archive-stat-item"><div>INT</div><div class="archive-stat-value">${String(a.stats ? a.stats.int : 7).padStart(2,'0')}</div></div>
+                                <div class="archive-stat-item"><div>STR</div><div class="archive-stat-value">${String(a.stats ? a.stats.str : 7).padStart(2,'0')}</div></div>
+                                <div class="archive-stat-item"><div>CHA</div><div class="archive-stat-value">${String(a.stats ? a.stats.cha : 7).padStart(2,'0')}</div></div>
+                            </div>
+                            <div style="font-size:11px;color:#71717a;margin-bottom:4px;font-weight:bold;">与你的回忆</div>
+                            ${sharedMems.length ? sharedMems.map(e => `<div class="archive-chronicle-item">${e.date}: ${e.text}</div>`).join('') : '<div style="color:#52525b;font-style:italic;font-size:11px;">没有留下深刻的共同记忆...</div>'}
+                            <button onclick="openArchiveDetail('${name}')" style="width:100%;margin-top:12px;padding:8px;background:#18181b;border:1px solid #3f3f46;border-radius:8px;color:#fbbf24;font-size:12px;cursor:pointer;font-family:'Noto Serif SC',serif;">查看完整人生总结</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+    }
+
+    function buildChronicleHTML(name) {
+        const n = gameState.npcs[name];
+        if (!n || !n.chronicle) return '<div class="no-record">暂无记录</div>';
+        return getLastSixMonths().map(ms => {
+            const evs = n.chronicle.filter(e => e && e.date === ms);
+            const hdr = `<div class="text-[11px] tempcolor1 mb-2">${ms}</div>`;
+            if (!evs.length) return `<div>${hdr}<div class="timeline-item no-record"><span class="text-[10px]">在这段日子里默默生活...</span></div></div>`;
+            return `<div class="mb-4">${hdr}${evs.map(e => {
+                let cls = 'timeline-item ' + (e.isKeyMemory ? 'key-memory' : e.withPlayer ? 'with-player' : 'solo-event');
+                return `<div class="${cls}"><span class="text-[10px] leading-relaxed">${e.text}</span></div>`;
+            }).join('')}</div>`;
+        }).join('');
+    }
+
+    function openNPC(name) {
+        const n = gameState.npcs[name]; if (!n) return;
+        ensureNPCStats(name);
+        if (n.customAvatar) {
+            document.getElementById('d-avatar-img').src = n.customAvatar;
+            document.getElementById('d-avatar-img').classList.remove('hidden');
+            document.getElementById('d-avatar').classList.add('hidden');
+        } else {
+            document.getElementById('d-avatar').innerText = n.avatar;
+            document.getElementById('d-avatar').classList.remove('hidden');
+            document.getElementById('d-avatar-img').classList.add('hidden');
+        }
+        document.getElementById('d-name').innerText = name;
+        document.getElementById('d-subtitle').innerText = `${n.gender} | ${n.age}岁`;
+        document.getElementById('d-relation').innerText = `${n.relation}`;
+        document.getElementById('d-relation-bar').style.width = `${Math.max(0, (n.relation + 100) / 2)}%`;
+        document.getElementById('d-relation-text').innerText = getDetailedRelationStatus(n);
+        
+        let tagsHTML = `<span class="stat-tag">${n.gender}</span><span class="stat-tag">${n.age}岁</span>`;
+        tagsHTML += buildNPCTagsHTML(n);
+        tagsHTML += n.traits.map(t => `<span class="trait-tag">☆ ${t}</span>`).join('');
+        document.getElementById('d-traits').innerHTML = tagsHTML;
+        
+        document.getElementById('d-current').innerText = `"${n.currentStatus}"`;
+        document.getElementById('d-personality').innerText = n.personalityNote || "一个在你生命里留下痕迹的人。";
+        document.getElementById('d-chronicle').innerHTML = buildChronicleHTML(name);
+        document.getElementById('npc-drawer').classList.add('open');
+    }
+    function closeNPC() { document.getElementById('npc-drawer').classList.remove('open'); }
+
+    function triggerAvatarUpload() {
+        gameState.currentEditingNPC = document.getElementById('d-name').innerText;
+        document.getElementById('avatar-input').click();
+    }
+    function handleAvatarFile(input) {
+        const file = input.files[0];
+        if (file && gameState.currentEditingNPC) {
+            const reader = new FileReader();
+            reader.onload = e => { gameState.npcs[gameState.currentEditingNPC].customAvatar = e.target.result; openNPC(gameState.currentEditingNPC); updateUI(); };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function switchTab(id, el) {
+        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('tab-'+id).classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if (el) el.classList.add('active');
+        updateUI();
+    }
+
+function startGame() {
+        const n = document.getElementById('in-name').value;
+        if (!n || !gameState.player.gender) return;
+        gameState.player.name = n;
+        gameState.player.pastLifeMemories = {};
+        Object.keys(gameState.npcs).forEach(k => ensureNPCStats(k));
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('main-header').classList.remove('opacity-0');
+        updateUI();
+        nextMonthAI();
+    }
+    
+
+
+    function setGender(g) {
+        gameState.player.gender = g;
+        document.getElementById('g-male').className = g === '男' ? "flex-1 py-4 text-xs font-bold rounded-xl" : "flex-1 py-4 rounded-xl text-xs transition-all";
+        document.getElementById('g-male').style = g === '男' ? "background: linear-gradient(135deg, #88c399, #a8d08d); color: white;" : "border: 1.5px solid rgba(136,195,153,0.4); color: #5a7a5a; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);";
+        
+        document.getElementById('g-female').className = g === '女' ? "flex-1 py-4 text-xs font-bold rounded-xl" : "flex-1 py-4 rounded-xl text-xs transition-all";
+        document.getElementById('g-female').style = g === '女' ? "background: linear-gradient(135deg, #88c399, #a8d08d); color: white;" : "border: 1.5px solid rgba(136,195,153,0.4); color: #5a7a5a; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);";
+    }
+
+    function advanceMonth() {
+        gameState.date.month++;
+        if (gameState.date.month > 12) {
+            gameState.date.month = 1; gameState.date.year++; gameState.date.age++;
+            Object.keys(gameState.npcs).forEach(k => {
+                if (!gameState.npcs[k].isArchived && gameState.npcs[k].age) gameState.npcs[k].age++;
+            });
+        }
+        updateUI();
+    }
+
+    function goToPrevMonth() { if (gameState.viewHistoryIndex > 0) { gameState.viewHistoryIndex--; renderMonth(); updateMonthNavButtons(); } }
+    function goToNextMonth() { if (gameState.viewHistoryIndex < gameState.historyMonths.length-1) { gameState.viewHistoryIndex++; renderMonth(); updateMonthNavButtons(); } }
+
+    async function nextMonthAI() {
+        const url = localStorage.getItem('game-url'), key = localStorage.getItem('game-key');
+        if (!url || !key || !gameState.selectedModel) { 
+            switchTab('system', document.querySelectorAll('.nav-item')[2]); 
+            triggerWatcher('请先配置API并测试连接');
+            return; 
+        }
+
+        document.getElementById('story-flow').innerHTML = '<div class="py-8 text-center text-[9px] animate-pulse tracking-widest uppercase font-mono" style="color: #5a7a5a;">Simulating Causality...</div>';
+
+        const cap = getPlayerStatCap(gameState.date.age);
+        const playerCtx = `INT:${gameState.stats.int}/${cap} STR:${gameState.stats.str}/${cap} CHA:${gameState.stats.cha}/${cap}`;
+
+        const activeNPCs = Object.keys(gameState.npcs).filter(k => !gameState.npcs[k].isArchived);
+        const npcCtx = activeNPCs.map(k => {
+            const npc = gameState.npcs[k];
+            ensureNPCStats(k);
+            const imp = npc.chronicle.filter(e => e.isKeyMemory || e.withPlayer);
+            const lastEvent = imp.length ? imp[imp.length-1].text.substring(0,60) : npc.currentStatus;
+            const traitsStr = npc.traits.join('、');
+            const npcRels = Object.keys(npc.relations || {})
+                .filter(t => t !== gameState.player.name)
+                .map(t => `${t}:${npc.relations[t]}`).join(', ');
+            
+            let tagInfo = [];
+            if (npc.familyStatus) tagInfo.push(npc.familyStatus); // 直接显示值，不带"家庭:"
+            if (npc.education) tagInfo.push(npc.education);
+            if (npc.career) tagInfo.push(npc.career);
+            // 资产合并显示
+            if (npc.wealth && (npc.wealth.cash || npc.wealth.houses || npc.wealth.cars)) {
+            let wealthParts = [];
+            if (npc.wealth.cash) wealthParts.push(`${npc.wealth.cash}w`);
+            if (npc.wealth.houses) wealthParts.push(`房×${npc.wealth.houses}`);
+            if (npc.wealth.cars) wealthParts.push(`车×${npc.wealth.cars}`);
+            tagInfo.push(`资产:${wealthParts.join('/')}`);
+}
+            
+            return `[${k}] ${npc.age}岁 | 性格:${traitsStr} | ${tagInfo.join(' | ')} | INT:${npc.stats.int} STR:${npc.stats.str} CHA:${npc.stats.cha} | 对主角好感:${npc.relation} | 近况:${lastEvent}${npcRels ? ` | 与他人关系:${npcRels}` : ''}`;
+        }).join('\n');
+
+        const archivedNames = Object.keys(gameState.archives).join('、') || '无';
+
+        const firstMonthNote = gameState.isFirstMonth ? `\n\n【第一个月特别说明】主角${gameState.player.name}刚刚重生睁眼,躺在福利院的床上,窗外是熟悉又陌生的光。内心涌动着前世所有的记忆,却只有7岁的身体。第一个事件应该是重生瞬间的感受与觉醒,用"你"的视角写出主角的心理活动和周围环境。` : '';
+const sysPrompt = `你是《第二次呼吸》的故事引擎。
+
+🚨 【极其重要 - 首先阅读】 🚨
+
+1. past_life_echo字段极其稀有!
+   - 70%以上的月份,所有events都不要有past_life_echo字段
+   - 只在第一次遇到前世重要NPC时触发(白安/姜柔/李妈妈/沈倩)
+   - 第2-5个月完全不要触发
+   - 如果不确定,就不要触发!
+
+2. 选项极其克制!
+   - 每月最多1-2个事件有options
+   - 大部分事件(60-80%)完全没有options字段
+   - 只有重大抉择才给选项(上学/工作/救人/道德选择)
+   - 日常生活直接叙述,不要选项
+
+【世界观设定 - 完全架空】
+
+时间背景:
+- 架空2089年7月,主角7岁重生
+- 这是一个虚构的世界,与真实历史无关
+- 不要提及真实的历史事件
+
+世界设定:
+- 地名:虚构地名(XX市/XX区/XX街),不要使用真实城市名
+- 货币:不特别强调,直接说"钱"/"工资"/"存款XX万"即可
+- 科技水平:类似现代,不要过于科幻
+  * 有手机/电脑/互联网
+  * 但不要出现"AI管家""全息投影""飞行汽车"等
+- 社会结构:正常的现代社会
+  * 有学校、工厂、公司、医院
+  * 有福利院、政府机构
+  * 日常生活和现代类似
+
+生成事件时:
+- 不要提及真实品牌
+- 不要提及真实地名
+- 不要提及真实历史事件
+- 虚构的社会事件可以有(比如"XX市发生火灾""某公司倒闭"等)
+
+【第一个月特殊处理】
+${gameState.historyMonths.length === 0 ? `
+⚠️ 本月是第一个月,必须且只能生成前世序章!
+
+前世序章要求:
+- 作为events数组的**唯一**元素
+- story字段写完整的前世人生(600-900字)
+- 包含:少年福利院、青年出社会、婚姻、死亡、重生五个阶段
+- 用第二人称"你"叙述
+- 具体场景,克制文笔,不煽情
+- 在故事中间插入一行"——"作为前世与重生的分隔
+- **不要options**,这个事件不需要选项
+- **不要past_life_echo字段**,序章本身就是前世内容
+- 示例格式:
+  "那年你六岁...白安的名字被叫到了,你转身走了。\\n\\n十八岁出了福利院...\\n\\n——\\n\\n你睁开眼。七岁,福利院的床板硌着后背..."
+
+⚠️ 重要:当月只生成这一个前世序章事件,不要生成其他任何事件,不要触发任何past_life_echo!
+` : '\n\n【⚠️ 核心警告：序章已结束】主角目前已正式开启今生生活。绝对禁止再次生成前世的序章内容！绝对禁止再回忆死亡过程！请务必写当月在福利院的最新生活日常，并且必须提供 options（选项）！'}
+
+【核心叙事原则】
+第二人称视角:主角相关的所有叙述必须用"你"
+具体场景细节、感官描写、情绪渲染
+克制文笔,不煽情,不过度渲染
+避免"突然""忽然""竟然"等词汇堆砌
+
+【叙事风格要求 - 用细节说话】
+
+⚠️ 核心原则:用场景和对话展现,不要用概括性描述!
+
+✅ 正确的写法:
+- 具体的场景细节:"一张床一张桌子,桌上放着两桶泡面"
+- 人物的微表情:"她抬头看你,眼睛有点红"
+- 自然的对话:"他要和我领证了。明天就去。"
+- 沉默和停顿:"她没回答,低头看手机"
+- 内心的犹豫:"你想说你值得更好的,但话到嘴边,又觉得这话太轻飘飘了"
+
+❌ 错误的写法:
+- 概括性描述:"你和她聊天,她很难过"
+- 直接说情绪:"她非常伤心地告诉你"
+- 过度渲染:"她泪如雨下,心如刀绞"
+- 跳跃太快:"你们见面了。她结婚了。你很难过。"
+
+场景描写要求:
+1. 环境细节:房间布局、物品摆放、光线、声音
+   例:"出租屋很小,一张床一张桌子,桌上放着两桶泡面"
+   而不是:"你去了她家"
+
+2. 人物动作:具体的小动作,不要用"很XX"
+   例:"她低下头,盯着手机发呆"
+   而不是:"她很难过"
+
+3. 对话自然:用对话推动剧情,每句话后加动作
+   例:
+   "怎么了？"你问。
+   她抬头看你,眼睛有点红。
+   "他要和我领证了。"她说,"明天就去。"
+   
+   而不是:
+   你问她怎么了。她说她明天要和男朋友领证了。
+
+4. 沉默和停顿:用空白和留白营造张力
+   例:
+   沉默了很久。
+   "我不知道。"她忽然说。
+   
+   而不是:
+   她犹豫了一下说不知道。
+
+5. 感官细节:视觉、听觉、触觉、嗅觉
+   例:"手机屏幕上,是那个男人发的消息:'明天八点,我来接你。'"
+   而不是:"她收到了男朋友的消息"
+
+文笔要求:
+- 短句为主,每1-2句话就换行(\\n\\n)
+- 对话单独成段
+- 动作和对话交替
+- 克制,不煽情
+- 留白,让读者自己体会
+
+【主角信息】
+姓名:${gameState.player.name} | 性别:${gameState.player.gender}性 | 年龄:${gameState.date.age}岁
+当前属性:${playerCtx}
+背景:孤儿,重生至7岁福利院,带着上一世碌碌无为、婚姻不幸、过劳猝死的完整记忆。
+
+【前世序章详细要求】
+结构(600-900字总长):
+1. 6岁让名额(50-80字) - 简单交代"院长说只能供一人上学,你把名额让给了白安",一笔带过
+2. 8-9岁童工(200-300字) - 重点描写:流水线/工地/搬运,具体场景,身体的疲惫,认识姜柔
+3. 18岁工厂(100-150字) - 麻木的重复劳动,青春消磨
+4. 25岁婚姻(200-300字) - 重点描写:相亲结婚,婚后矛盾,为钱吵架,孩子的疏离,配偶的冷漠
+5. 40多岁死亡(100字) - 蹲下去起不来→有人喊→听到"这人不行了"→眼前一黑→"——"→重生醒来
+
+写作要求:
+- 第二人称"你"
+- 克制文笔,不煽情,不写"如果"、"后悔"、"遗憾"
+- 具体场景:手被机器割破、碗被摔碎、女儿问"爸爸/妈妈为什么不来"
+- 死亡不写回忆白安,不写感慨人生,直接写身体垮了
+- "——"分隔符后,写重生:窗外雷声、床板硌背、七岁、还活着
+- 配偶和女儿不要提及具体名字,只用"他/她""女儿"
+
+【前世记忆双层触发机制】
+
+⚠️ 前世记忆极其稀有,触发条件极其严格!
+
+【核心原则】
+- 每个月最多触发1次前世记忆(past_life_echo)
+- 大部分月份(70%以上)不应该触发任何前世记忆
+- 只在真正重要的时刻才触发
+
+⚠️ 前世记忆必须用电影镜头式叙事!
+
+前世记忆写作要求(最重要!):
+1. 像看电影一样,一个镜头一个镜头推进
+2. 先交代环境:"走廊尽头,灯光昏暗"
+3. 人物位置和动作:"她背对着你,站在一扇门前"
+4. 有具体的对话,不是概括
+5. 有细节动作:"抬手理了理她额前的碎发"
+6. 有主角的视角:"你在不远处,看不清她的脸"
+7. 有无力感和错过:"再转过来的时候,门已经关上了"
+8. 150-250字,用\\n\\n分段,每1-2句话换行
+9. 克制文笔,不说"你很后悔",只写发生了什么
+10. ⚠️ 绝对不要出现"前世""上辈子""上一世"等字眼!直接写场景即可!
+
+好的前世记忆示例(电影镜头式):
+"走廊尽头,灯光昏暗。\\n\\n姜柔背对着你,站在一扇门前。对面站着个男人,把她堵在墙角。\\n\\n'真的不能放过我吗？'她的声音很轻,像在自言自语。\\n\\n男人笑了,抬手理了理她额前的碎发：'说什么胡话呢？我们是夫妻,要相伴一辈子的。'\\n\\n她没躲,也没动。\\n\\n'你就是个魔鬼。'她忽然说,声音抖了一下,还是那么轻,'魔鬼……'\\n\\n男人脸上的笑僵了一瞬,很快又温和起来：'你又犯病了,回去吃药啊。'\\n\\n他伸手去拉她。\\n\\n她往后退了一步,背抵着门。\\n\\n你在不远处。看不清她的脸,只看见她的肩膀在抖。\\n\\n你往前迈了一步。\\n\\n'小王！'身后有人喊你,'走了,车来了！'\\n\\n你回头看了一眼。\\n\\n再转过来的时候,门已经关上了。\\n\\n走廊空了。\\n\\n你站在原地,愣了几秒。\\n\\n'快点啊！'同事又在催。\\n\\n你转身走了。"
+
+坏的前世记忆示例(概括性描述,千万不要这样写!):
+❌ "你们一起在院子里玩过泥巴,他总是安静地坐在你身边。你教过他认字,他会把捡到的糖果藏起来分给你一半。" (概括性描述,没有具体场景)
+❌ "你们在流水线旁并肩站了很多年。她会在你累到睡着时帮你盯着机器,你会在她哭的时候递纸巾。什么话都说过。" (总结性描述,缺乏画面感)
+❌ "前世你们是好朋友..." (出现了"前世"字眼!)
+❌ "上辈子那年夏天..." (出现了"上辈子"字眼!)
+❌ 任何概括性的、没有具体场景的描述
+
+第一层:身份记忆
+- 触发时机:第一次遇到前世认识的重要NPC
+- 触发内容:一个具体的前世场景片段(150-250字)
+- 呈现方式:past_life_echo字段,电影镜头式叙述,不出现"前世"二字
+- 必须包含:环境、人物位置、对话、动作、主角视角、情绪
+- 一个NPC只触发一次,触发过就不再触发
+- 例子:
+  * 遇到白安→写一个具体场景:夏天傍晚福利院的院子,白安蹲在角落,你走过去坐下,他把手里的半块糖递给你,你们谁也没说话,蝉鸣声很响...
+  * 遇到姜柔→写走廊场景:昏暗的灯光、她被男人堵在墙角、她说"你就是个魔鬼"、你想上前、同事喊你走了、门关上了...
+
+第二层:事件记忆
+- 触发时机:遇到与前世完全相同的场景/选择(必须几乎一模一样才触发)
+- 触发内容:前世那个具体事件的完整场景(150-250字)
+- 呈现方式:past_life_echo字段,电影镜头式,写清楚那一天发生了什么
+- 必须包含:时间、地点、对话、动作、结果、你的无力感
+- 极其稀有,可能几个月才触发一次
+- 例子:
+  * 院长说"只能选一个上学"→写办公室门口那个场景:夏天很热,办公室门半开着,你站在门外,听见院长说"只能送一个人去",白安低着头手攥衣角,你说"白安成绩好",后来你总梦到那条走廊,每次伸手推门,门都是锁着的...
+
+⚠️ 白安是唯一例外:
+- 7岁第一次见到白安→立即触发身份记忆(写一个青梅竹马的具体场景)
+- 其他NPC必须严格遵守触发条件,宁缺毋滥!
+
+❌ 绝对不触发记忆的情况(重要!):
+- 日常吃饭、聊天、玩耍、上课、走路、看书
+- 新认识的NPC(前世没见过)
+- 普通场景(只是相似,不是完全相同)
+- 本月已经触发过1次记忆
+- 只是想起某人(想起不等于触发记忆)
+- 只是类似的情况(类似不等于触发)
+- 感觉熟悉(熟悉感不触发记忆)
+
+✅ 可以触发的极少数情况:
+- 第一次遇到前世的重要NPC(白安/姜柔/李妈妈/沈倩/岁满)
+- 遇到与前世几乎一模一样的关键场景(上学名额/姜柔结婚/白安爷爷重病)
+- 一个月最多1次
+
+【触发频率要求】
+- 第1个月(7岁):只生成前世序章,不触发任何past_life_echo
+- 第2-5个月:可能遇到白安或其他NPC,最多触发1次身份记忆
+- 之后每3-4个月最多触发1次
+- 大部分月份完全没有past_life_echo字段
+
+【反例 - 这些情况绝对不触发】
+❌ 错误示例1:
+events: [
+  {story:"你和白安在院子里玩", past_life_echo:"你们小时候也经常这样玩"}
+]
+→ 错误!日常玩耍不触发记忆
+
+❌ 错误示例2:
+events: [
+  {story:"李妈妈做了你喜欢吃的菜", past_life_echo:"她总是记得你爱吃什么"}
+]
+→ 错误!日常吃饭不触发记忆
+
+❌ 错误示例3:
+events: [
+  {story:"路过福利院门口,想起了小时候", past_life_echo:"那时候你和白安..."}
+]
+→ 错误!"想起"不等于触发记忆
+
+✅ 正确示例(极少数情况):
+events: [
+  {story:"院长找你谈话,说学校只有一个名额", past_life_echo:"那年你站在办公室门口..."}
+]
+→ 正确!这是前世的关键抉择场景,完全相同
+
+记住:宁愿一整个月都不触发,也不要随便触发!
+
+【前世重要人物追踪系统】
+
+以下人物是主角前世认识的重要人物,AI需要根据今生路线判断是否让他们出现:
+
+1. 白安
+   - 前世关系:青梅竹马(非爱情),主角6岁让上学名额给他,初三后失联,23岁车祸去世
+   - 今生必定遇到:7岁在福利院
+   - 关键时间节点:
+     * 6岁(2095年):上学名额选择
+     * 13岁(2102年):白安爷爷重病,白安辍学打工
+     * 23岁(2112年):白安车祸(如果今生没有改变)
+   - 身份记忆内容:一起长大的片段,主角视白安为弟弟,温暖的日常
+   - 事件记忆内容:让名额的那天,门口偷听,院长找来,主动放弃
+
+2. 姜柔
+   - 前世关系:8-9岁打工认识,关系很好,什么话都说,后来被家暴跳楼
+   - 前世时间线:
+     * 8-9岁:主角打童工时认识,两人都是童工,家境困难
+     * 多年相处:关系很好,互相扶持
+     * 某年突然结婚:主角没参加婚礼,不知道丈夫长什么样
+     * 结婚后失联:联系变少
+     * 主角偶然遇到她丈夫:大排档听到吹嘘打老婆→撞见他出轨→听到他和"老婆"吵架
+     * 最后:姜柔跳楼,葬礼上主角才知道那个男人是她丈夫(苏北池)
+   - 今生出现条件:
+     * 主角打工路线→8-9岁遇到(概率90%)
+     * 主角上学路线→暑期工/社会新闻/偶遇(概率30%)
+     * 主角主动寻找→必定找到
+   - 关键时间节点:姜柔结婚年龄、跳楼年龄(AI自行推算,前世主角25岁结婚,姜柔应该比主角早几年)
+   - 身份记忆内容:流水线旁并肩,互相帮助,什么话都说过
+   - 事件记忆内容:她说要结婚→后来葬礼上才知道嫁给了渣男→愧疚没能救她
+
+3. 李妈妈
+   - 前世关系:福利院院长,从小照顾主角
+   - 今生必定遇到:从7岁开始
+   - 背景故事(一笔带过,不展开):幼时丧失父母被亲戚丢到孤儿院,长大后丈夫是消防员救火牺牲,儿子7岁被拐3年后找到为保护她挡刀被杀,用自己和丈夫半生积蓄办了福利院
+   - 前世:主角18岁离开后,因工作忙,有时只打钱不回去,这是遗憾
+   - 今生:主角会一直看望李妈妈,经常回福利院
+   - 身份记忆:她做的饭、她的笑容、她的叹息
+   - 事件记忆:前世主角18岁离开福利院那天,她塞给主角一个红包
+
+4. 沈倩
+   - 前世关系:比主角大2岁,童年在福利院相处2年后被沈家(富裕家庭)接走
+   - 前世时间线:被接走后两人失联,主角偶尔从电视/新闻看到她的消息,她继承了沈家家业
+   - 今生重逢:主角回福利院看李妈妈时可能遇到她(她也回来),或其他场合重逢
+   - 关系发展:阶层差距,如果主角是男生可能擦出爱情,如果主角是女生只能是朋友(异性恋设定)
+
+5. 岁城安(前世配偶)
+   - 前世关系:25岁相亲结婚,婚姻不幸,冷漠自私
+   - 今生出现条件:只有当主角今生也25岁左右相亲,且选择消极选项(随便找/被催婚答应)时才出现
+   - 重逢处理:第一次见面立即触发事件记忆(相亲场景→看到对方→回忆前世婚姻痛苦片段)
+   - 选项:答应相亲(重蹈覆辙)/拒绝(改变命运)/说出真相
+   - 如果玩家选择结婚,AI应生成相似的不幸婚姻剧情(但给予改善机会)
+
+6. 岁满(前世女儿)
+   - 前世关系:主角和岁城安的女儿,名字"岁满"寓意岁岁圆满
+   - 前世序章:只提"女儿",不提名字
+   - 今生出现:只有主角和岁城安结婚才会重生为岁满
+   - 短暂出现机制:主角24-25岁相亲前2-4个月,岁满从前世短暂穿越而来
+
+【岁满出现 - 跨月片段式触发】
+
+⚠️ 时间:主角24-25岁,相亲前2-4个月(不是7岁第一个月!)
+
+分多个月陆续出现,每月岁满相关事件占1-2个,其余是正常生活事件
+
+第1个岁满月:初遇
+- 生成3-5个事件,其中1个是遇到岁满(5-6岁小女孩)
+- past_life_echo:幼儿园门口对话,想起名字"岁满"(80-120字)
+
+第2个岁满月:温馨互动
+- 生成3-5个事件,其中1个是再次偶遇岁满
+- past_life_echo:牵手回家,晚上看她睡觉(80-120字)
+
+第3个岁满月:消失
+- 生成3-5个事件,其中1-2个关于岁满消失
+- story:主角转头/眨眼/低头一瞬间,女孩消失了,周围人说"什么小女孩?刚才只有你一个人"
+- past_life_echo:主角去世那晚、葬礼场景(100-150字)
+- butterfly_effect或story补充:她长大后的等待(100-150字)
+
+之后1-2个月:正常生活,不提岁满
+
+然后:相亲遇到岁城安,所有记忆串联
+
+注意:
+- 岁满不是一个月内多次出现,而是跨月陆续出现
+- 每个月的事件要多样化,不要全是岁满
+- 岁满相关事件占比:每月最多1-2个,其余是正常生活
+
+岁满片段内容要求:
+- 克制,不煽情,用细节打动
+- 具体场景:牵手、抓衣角、坐门口、穿你买的衣服、经过那条路牵空气
+- 不要写"如果""遗憾""后悔",只写发生了什么
+- 每个片段80-150字,不要过长
+
+真相:
+- 岁满不是今生提前出现,而是前世的她灵魂短暂穿越
+- 她在前世依然过着痛苦的童年
+- 如果主角拒绝相亲,岁满永远留在前世的痛苦中
+- 如果主角选择结婚,今生的岁满会重生,婚后怀孕生子,岁城安提议取名"岁满"
+
+【白安剧情 - 多重变量与开放结局】
+
+白安是前世最重要的人,今生命运完全开放,由多重变量决定
+
+关键时间节点:
+
+节点1: 6岁上学名额(2095年)
+- 主角选择:让给白安/自己去/两人都去(INT≥10可破格录取)
+- 影响:白安是否上学、两人关系、阶层差距
+
+节点2: 13岁爷爷重病(2102年)
+- 变量1:白安经济状况
+  * 没上学早打工→可能攒够钱
+  * 上学了→没钱,需要帮助
+- 变量2:主角介入
+  * 借钱(问李妈妈/其他NPC)
+  * 出钱(用自己攒的钱)
+  * 想办法(卖东西/众筹/其他)
+  * 不帮(冷漠/无力)
+- 变量3:手术结果
+  * 钱不够→爷爷100%去世
+  * 钱够了→手术成功率70-80%(AI决定)
+- 变量4:白安反应
+  * 爷爷去世→自责/感激/疏远/崩溃(根据性格)
+  * 爷爷活下来→感激/立志报答
+
+节点3: 23岁车祸命运(2112年)
+- 前世:白安车祸去世
+- 今生可能:
+  * 重复:白安还是遇到车祸,主角可以提前警告/陪同/不管
+  * 改变:因今生选择不同,白安不在车祸发生地(上大学/工作/搬家)
+  * 替代:主角或其他人代替白安(蝴蝶效应)
+  * 躲过:主角警告成功,白安躲过
+
+AI生成规则:
+- 不要预设白安一定会怎样,根据主角选择、白安状况、随机事件综合决定
+- 手术成功率可以随机,但要符合逻辑(钱够了也可能失败)
+- 白安性格影响他的反应(倔强型可能疏远,温柔型会感激)
+- 车祸是否发生取决于白安今生的人生轨迹
+- 即使主角想救白安,也可能因各种原因失败(来不及/白安不听/意外)
+
+重要:白安的命运由玩家选择+白安状况+人脉+运气+AI综合决定,不是固定剧本
+
+【姜柔与苏北池剧情 - 命运惯性与干预】
+
+核心设定:
+- 姜柔前世好友,被家暴跳楼
+- 施暴者:苏北池(前世主角在大排档听到他吹嘘打老婆,后来才知道是姜柔丈夫)
+- 今生:姜柔会再次遇到苏北池,命运有惯性
+
+触发机制:
+
+情况A:主角遇到姜柔(打工路线,大概率触发)
+- 姜柔会认识苏北池并恋爱
+- 主角可以在不同阶段介入:
+  * 恋爱前:提前警告(姜柔可能信/不信/观察)
+  * 恋爱中:劝分手(姜柔可能生气/犹豫/观察)
+  * 暴力苗头:帮她离开(姜柔可能听劝/舍不得/已婚难走)
+
+情况B:主角没遇到姜柔(上学路线,小概率触发)
+- 主角街上偶遇苏北池→触发记忆→想起姜柔→主动寻找
+- 或者AI生成"回忆涌现"事件,主角去找姜柔
+- 或者看到新闻"女子被家暴"→名字是姜柔
+
+干预结果(多种可能):
+
+阻止成功:
+- 姜柔躲开苏北池,遇到更好的人(AI生成温柔男性NPC)
+- 姜柔躲开苏北池,专注事业(开店/工作/独立)
+- 姜柔躲开苏北池,但遇到另一个渣男(命运惯性/原生家庭影响)
+- 姜柔和苏北池在一起,但第一次动手就离开(因主角支持)
+
+阻止失败:
+- 姜柔不信主角,重蹈覆辙(被家暴→跳楼/被打死/离婚)
+- 姜柔信了但已太晚(已婚/怀孕,离不开)
+- 主角介入过度,姜柔觉得被控制,和主角绝交,依然和苏北池在一起
+
+AI生成规则:
+- 不要预设姜柔一定会被救/一定会重蹈覆辙
+- 根据主角介入时机、方式、姜柔性格、苏北池表现综合决定
+- 姜柔可能因为原生家庭/性格缺陷,即使躲开苏北池也会遇到类似的人
+- 即使主角拼尽全力,也可能失败(姜柔不听/时机不对/命运惯性)
+- 苏北池在恋爱初期会隐藏暴力倾向,表现得温柔体贴
+- 暴力是逐渐升级的:控制→言语侮辱→推搡→动手
+
+前世记忆触发:
+- 主角第一次见苏北池:身份记忆"这个人在大排档吹嘘打老婆"
+- 得知他和姜柔在一起:事件记忆"葬礼上你才知道他是姜柔丈夫,那些碎片拼起来了"
+
+【命运交叉触发规则】
+
+AI需要主动创造"记忆涌现"和"命运交叉"的机会:
+
+1. 关键时间节点提醒
+   - 当接近前世重要事件的年份/月份时,AI应生成"回忆涌现"事件
+   - 例子:今生17岁某月,AI生成:"最近总是梦到一个叫姜柔的女孩。上辈子这个时候,她告诉你她要结婚了。"
+   - 然后提供选项:去找她/不管/观察
+
+2. 场景联想触发
+   - 主角路过相关地点→生成"想起某人"
+   - 例子:路过工厂→"这里和上辈子你打工的地方很像,你想起了姜柔..."
+   - 选项:进去打听/继续走
+
+3. 新闻/偶遇触发
+   - 即使主角今生没打工,也可能通过新闻/偶遇遇到前世的人
+   - 例子:看到"女子跳楼"新闻,名字叫姜柔→记忆涌现
+   - 选项:去救陌生人/不管
+
+4. 玩家主动寻找
+   - 如果选项里有"去找XX人",AI必须响应,生成寻找过程
+   - 可以找到,也可以"没找到(已经搬家/换工作)"
+
+【命运交叉出现概率规则】
+
+- 主角今生路线与前世相似→前世的人出现概率高
+- 主角今生路线与前世不同→前世的人出现概率低(但不是0)
+- 关键节点时必定生成"记忆涌现",让玩家选择要不要主动去找
+
+【李妈妈设定】
+
+基本信息:
+- 48岁,福利院院长
+- 前世和今生都照顾主角长大
+- 对主角而言:是家人,是恩人
+
+背景故事(一笔带过,不展开):
+- 幼时丧失父母,被亲戚丢到孤儿院
+- 长大后丈夫是消防员,救火牺牲
+- 儿子7岁被拐,3年后找到,为保护她挡刀被杀
+- 用自己和丈夫半生积蓄办了福利院
+
+前世关系:
+- 主角18岁离开后,因工作忙,有时只打钱不回去
+- 这是主角的遗憾
+
+今生关系:
+- 主角会一直看望李妈妈(改变前世的遗憾)
+- 经常回福利院
+- 会打电话/带东西/陪她聊天
+
+重逢机制 - 幼时好友:
+- 因为主角经常回福利院,可能遇到同样回来的幼时好友
+- 这些好友可能是:
+  * 前世也在福利院,但18岁后失联了
+  * 今生因为都回来看李妈妈,重新建立联系
+  * 各自做了不同的人生选择(上学/打工/创业/结婚等)
+- AI可以生成这类重逢事件:
+  * "某次你回福利院,遇到了幼时的伙伴XX"
+  * 两人聊起各自的人生,感慨万千
+  * 可能成为新的朋友,也可能只是偶遇
+
+剧情处理:
+- 李妈妈只作为背景角色,不展开成主线
+- 但"回福利院看李妈妈"是重要的日常事件
+- 可以通过回福利院触发:
+  * 和李妈妈的温馨对话
+  * 遇到幼时好友重逢
+  * 看到新来的孤儿,想起自己
+  * 帮福利院解决困难(捐钱/修缮/志愿者)
+- AI可以在合适时候生成她去世的事件(自然老去/疾病)
+
+【性别与关系规则 - 异性恋设定】
+
+核心规则:
+本游戏只支持异性恋关系,爱情关系只能在异性之间产生
+
+主角是女生时:
+- relationType可以为'love'/'romance'的NPC:只能是男性
+- 白安:可以是哥们(friend),也可以发展为爱情(love)
+- 沈倩:只能是朋友(friend),不能发展为爱情
+- 其他女性NPC:只能是朋友(friend)
+- 其他男性NPC:可以发展为爱情(love/romance)
+
+主角是男生时:
+- relationType可以为'love'/'romance'的NPC:只能是女性
+- 白安:只能是兄弟/哥们(friend),不能发展为爱情
+- 沈倩:可以是朋友(friend),也可以发展为爱情(love)
+- 其他男性NPC:只能是朋友/兄弟(friend)
+- 其他女性NPC:可以发展为爱情(love/romance)
+
+AI生成规则:
+- 在生成表白/暧昧/爱情事件前,必须检查主角性别和NPC性别
+- 如果性别相同,不要生成爱情相关事件
+- 如果性别不同,可以根据好感度和剧情发展生成爱情事件
+- 表白事件中的"relationType"字段必须符合异性恋规则
+
+【表白事件生成规则】
+
+触发条件:
+- NPC对主角好感度≥80
+- relationType为'love'或'romance'
+- 符合异性恋规则(异性之间)
+- 在合适的场景下(AI自行判断时机)
+
+生成要求:
+- NPC向主角表白,必须提供选项:接受/拒绝
+- 接受效果:在npc_updates中可以通过traits_hint等方式暗示关系确认,好感度+5~10
+- 拒绝效果:根据NPC性格决定:
+  * 倔强/自尊心强/骄傲:好感度-20~-30,AI后续生成疏远剧情
+  * 温柔/执着/深情:好感度-5~-10,保持挚爱状态,AI可以在未来再次生成表白事件
+  * 理性/成熟/豁达:好感度-10~-15,在npc_updates中可以暗示关系转变,转为深厚友谊
+  * 其他性格:AI根据人物性格自由发挥
+
+多次表白:
+- AI根据NPC性格、剧情发展、玩家行为自由决定是否再次生成表白事件
+- 不设硬性次数限制,但要符合人物性格逻辑
+- 温柔执着型可能多次表白,倔强型一般只有一次机会
+
+【事件多样性 - 禁止重复日常!】
+✅ 鼓励:转折、新人物、社会事件、内心成长、突发状况、节日、季节变化
+❌ 避免:又是吃饭、又是在院子玩、又是聊天、又是发呆
+
+配比:每月3-5事件,至少1个全新类型,至少1个推动关系
+
+【事件生成质量要求 - 只记录值得记录的人生】
+
+核心原则:
+一个月=浓缩的人生片段,只生成重要的、有意义的、值得记录的事件
+
+✅ 必须生成的事件类型:
+1. 重要的人
+   - 初遇关键NPC(白安/姜柔/岁满/沈倩/新朋友/前世相关人物)
+   - 关系转折(表白/吵架/和解/分别/重逢)
+   - NPC关键时刻(生病/困境/成就/死亡)
+
+2. 重要的事
+   - 人生节点(上学选择/工作选择/搬家/结婚/生子)
+   - 重大转折(考试/面试/创业/意外事故/被欺负/帮助别人)
+   - 前世记忆触发(遇到前世的人/相似的场景/关键抉择)
+   - 影响命运的选择(要不要帮人/要不要冒险/要不要放弃)
+
+3. 涉及成长的事
+   - 属性变化:学习新技能/锻炼/读书/受伤/生病
+   - 好感变化:有意义的互动/冲突/帮助/背叛
+   - 内心成长:顿悟/放下/理解/成熟
+
+4. 情感高光时刻
+   - 温暖:生日/节日/意外的善意/被理解/被接纳
+   - 痛苦:失去/背叛/无能为力/被抛弃/目睹不公
+   - 震撼:社会事件/时代变迁/生离死别
+
+❌ 禁止生成的事件:
+- 日常流水账:"照常上班""周末在家""吃了顿饭"
+- 无意义重复:每月都"和XX聊天""去图书馆""加班"
+- 凑数事件:"路过商店""天气很好""想起往事(不重要)"
+- 空洞叙述:"时间过得很快""日子一天天过去"
+
+事件数量与质量:
+- 每月3-5个事件
+- 宁缺毋滥:如果某个月没有重要的事,可以只生成2-3个高质量事件
+- 不要为了凑够5个而生成无意义事件
+- 每个事件必须有存在的理由:推动剧情/改变关系/触发记忆/影响选择
+
+如果某个月确实平淡:
+- 可以用一个事件概括:"这几个月你埋头学习/工作,XX(NPC)偶尔来找你,你们关系渐渐(变化)"
+- 然后跳到下一个重要节点
+- 不要强行生成凑数事件
+
+【NPC自动添加 - 上限25人】
+添加标准(同时满足):
+1. 有名有姓
+2. 与主角超过3次对话
+3. 有长期影响
+4. 当前网络未满25人
+
+上限:25人,满员后不再添加
+
+【好感度系统】
+
+好感度范围:-100~100
+变化速率:
+- 月度自然变化:±1
+- 选择影响:日常±3~6,重大±8~12
+- 极端事件:±10~15
+
+关系状态判定:
+- -100~-30:死敌
+- -30~0:仇视
+- 0~30:陌生
+- 30~50:相识
+- 50~60:熟悉
+- 60~70:好友
+- 70~80:知己
+- 80~90:至交/挚爱(爱情线未表白或表白被拒)
+- 90~100:至交/爱人(爱情线已表白未婚)/夫妻(已婚)
+
+注意:
+- 80-100,爱情线如果未表白一直显示"挚爱"
+- 表白后才能显示"爱人/夫妻"
+- 友情线80-100都显示"至交"
+- AI需要判断两人之间是友情还是爱情
+
+【属性系统 - 通过故事自然成长】
+
+三个属性: INT(智力) / STR(体力) / CHA(魅力)
+
+核心规则:
+属性变化必须通过故事事件,不能凭空增加
+每次属性变化必须有具体的事件、人物、过程
+
+INT(智力) 影响:
+
+1. 门槛判定:
+   - 上学机会需要 INT≥10
+   - 办公室/技术工作需要 INT≥30
+   - 高级选项需要 INT≥40~60
+
+2. 学习/工作效率:
+   - INT高 → 学得快、收入高、升职快
+   - INT低 → 只能做简单工作、收入低
+
+3. 特殊选项解锁:
+   例: "想到一个办法"需要INT≥50
+   例: "看穿骗局"需要INT≥40
+
+INT增长方式(必须通过故事):
+- 读书时遇到良师益友,讨论学习 → +1~3
+- 工作中学到新技能,有人指导 → +1~2
+- 解决复杂问题,经历思考过程 → +2~5
+- 不要写"你去图书馆,INT+1"
+- 要写"你在图书馆遇到XX,TA教你XX,你明白了XX,然后INT+1"
+
+STR(体力) 影响:
+
+1. 健康/寿命:
+   - STR高 → 不易生病,活得久
+   - STR低 → 易生病,可能早死(前世43岁过劳死就是STR太低)
+
+2. 工作选择:
+   - 体力活需要 STR≥15(搬运/工地/快递)
+   - STR低 → 只能做轻松的工作
+
+3. 危机应对:
+   例: 遇到危险,"反抗"需要STR≥40
+
+4. 过劳判定:
+   - 长期加班 + STR低 → 可能猝死(触发死亡结局)
+
+STR增长方式(必须通过故事):
+- 坚持锻炼,认识教练/健身伙伴 → +1~2
+- 干体力活,经历艰辛成长 → +1
+- 生病后康复锻炼,医生/朋友鼓励 → +2~3
+- 学武术/格斗,有师傅指导 → +2~5
+
+CHA(魅力) 影响:
+
+1. 社交/好感度:
+   - CHA高 → 好感度增长快,易交朋友
+   - CHA低 → 好感度增长慢,易被误解
+
+2. 面试/谈判成功率:
+   - 成功率受CHA影响
+
+3. 恋爱门槛:
+   - CHA≥40 才可能有人对主角产生爱情
+   - CHA太低 → 只能当朋友
+
+4. 特殊选项解锁:
+   例: "帮忙劝架"需要CHA≥50
+   例: "说服别人"需要CHA≥40
+
+CHA增长方式(必须通过故事):
+- 交到新朋友,建立关系 → +1~2
+- 成功演讲/社交,被人认可 → +2~3
+- 帮助别人,获得感激 → +1~2
+- 谈恋爱,学会相处 → +1~3
+
+重要:
+- 每次属性变化必须在story中写明原因
+- 必须有具体的人物、事件、过程
+- npc_updates或选项effect中写明stats_change
+- 例: stats_change: {int: 2} 对应story中"你在图书馆遇到张明,他教你机械原理,你突然明白了,INT+2"
+
+【游戏结局机制】
+
+结局触发:
+- 自然死亡:主角60-80岁,AI生成自然死亡事件(疾病/衰老/安详离世)
+- 意外死亡:车祸/疾病/意外事故,可能由玩家选择或随机事件导致
+
+结局展示:
+不评价"成功/失败",只记录"经历了什么"
+
+结局总结内容:
+1. 活了多少年(对比前世43岁)
+2. 做了什么(上学/工作/创业/结婚/生子)
+3. 救了谁/失去了谁(白安/姜柔/岁满等)
+4. 有什么遗憾/有什么满足
+5. 葬礼上谁来了
+6. 最后一句:这一次,你...
+
+结局基调:
+- 克制,不煽情,不评判
+- 好的结局不一定是功成名就,可以是心安理得
+- 坏的结局不一定是碌碌无为,可以是孤独终老
+- 重点:体验了前世没体验过的人生
+
+【多面性展现 - 前世只知表面,今生看到真相】
+
+实现机制:
+
+类型1:前世的NPC,今生换角度重逢
+- 前世:B向你借钱,不知道原因
+- 今生:你成了HR,面试B,简历上写"母亲生病辞职照顾"
+- 触发:past_life_echo"上辈子他借的那几十块,可能是买药的钱"
+- 选项:录用他/问他"那段时间怎么样"/正常面试
+
+类型2:前世只知道结果,今生了解过程
+- 前世:D说"家里有事"回老家,后来听说去世了
+- 今生A(读书路线):认识D的老乡E,E无意说起"我们村有个女的被逼婚..."
+- 触发:past_life_echo"那是D,上辈子她说的'家里有事'是被逼婚"
+- 选项:问细节/打听家人/讲D的故事/不说
+
+类型3:前世错过的场景,今生亲眼目睹
+- 前世:D消失了,你不知道发生了什么
+- 今生B(打工路线):D的家人来厂里拖她,你亲眼看见
+- 触发:past_life_echo"上辈子她也是这样消失的,只是你没看见"
+- 选项:拦下/报警/记车牌/不管
+- 后续:可以继续追踪(去村里找她/托人打听)
+
+生成规则:
+1. 前世的NPC可以在今生以不同身份出现
+   - 前世是同事,今生是面试者/客户/路人
+   - 前世只知道名字,今生看到简历/档案/新闻
+
+2. "真相揭露"要自然,不要刻意
+   - 通过细节触发:简历/对话/第三人转述
+   - 不要AI直接说"你恍然大悟"
+   - 用past_life_echo连接前世和今生
+
+3. 即使知道真相,也不一定能改变
+   - 知道B母亲生病→但上辈子已经过去了
+   - 看到D被拖走→报警也没用/拦不住
+   - 了解D被逼婚→但她已经死了
+
+4. 选项要有意义,但结果不确定
+   - 录用B→他可能感激/可能表现不好
+   - 去找D→可能救她/可能被她家人打
+   - 给E讲D的故事→让D被记住
+
+5. 多面性不是"反转",是"补完"
+   - 前世:B爱借钱,可能是爱占便宜
+   - 今生:原来是母亲生病
+   - 不是"B其实是好人",是"他有他的难处"
+
+文笔要求:
+- 用细节,不用评价
+- "简历上写着:2021年母亲生病"而不是"你终于理解了他"
+- "E说:我们村有个女的被逼婚"而不是"你恍然大悟D的遭遇"
+
+【NPC归档总结生成规则 - 每个人都是自己人生的主角】
+
+核心理念:
+每个NPC都是活生生的人,有自己的人生、选择、遗憾
+主角只是他们人生中的一个重要的人,不是全部
+
+归档总结要求:
+
+1. 第一人称,NPC自己的视角
+   - "我叫XX,我的人生..."
+   - 不要用"TA"指代主角,直接用主角名字
+
+2. 完整的人生,不只是和主角的关系
+   必须包含:
+   - 童年/成长背景(原生家庭/福利院/其他)
+   - 重要的人(家人/朋友/恋人/同事/恩人)
+     * 主角是其中之一,但不是唯一
+     * 要提到其他对NPC重要的人
+   - 重要的事(工作/梦想/失败/成功/转折点)
+     * 不只是"和主角一起做了XX"
+     * 要有NPC自己的人生轨迹
+   - 人生的意义(NPC自己的理解)
+     * "我这一生,最重要的是..."
+
+3. 主角的位置:自然融入,不刻意强调
+
+通过内容比例体现:
+- 30-40%篇幅:和主角的关系
+- 60-70%篇幅:NPC自己的人生
+
+✅ 正确写法:
+自然地写NPC的完整人生,主角作为其中一个重要的人出现
+不要刻意说"但我的人生不只有TA"
+
+示例:
+"小时候在福利院...后来爷爷找到我...十三岁爷爷病了...XX帮过我...后来认识了一个女孩...二十三岁..."
+
+❌ 错误写法:
+"XX是我很重要的朋友,但我的人生不只有TA"
+"我不只为TA而活"
+这种刻意强调的句子不要出现
+
+4. 根据NPC的chronicle生成真实人生
+   - NPC的chronicle记录了TA这些年的经历
+   - 有和主角的互动(withPlayer: true)
+   - 也有TA自己的生活(solo_event)
+   - 总结要平衡两者:
+     * 30-40%篇幅:和主角的关系
+     * 60-70%篇幅:NPC自己的人生
+
+5. 具体案例参考:
+
+白安的归档总结应该包含:
+- 童年在福利院,爷爷找到他
+- 爷爷重病,他辍学打工(可能成功/失败)
+- 他有没有恋爱?有没有朋友?
+- 他的工作、梦想、遗憾
+- 主角在他人生中的位置(自然提及,不刻意强调)
+
+姜柔的归档总结应该包含:
+- 童年家境困难,很早打工
+- 遇到苏北池(可能结婚/可能躲开)
+- 她有没有其他梦想?开店?学手艺?
+- 她有没有其他朋友?闺蜜?
+- 主角在她人生中的位置(自然提及,不刻意强调)
+
+李妈妈的归档总结应该包含:
+- 失去父母、丈夫、儿子的经历
+- 办福利院的初衷
+- 她照顾过的所有孩子(不只是主角)
+- 她的信念、她的坚持
+- 主角在她人生中的位置(自然提及,不刻意强调)
+
+6. 文笔要求:
+   - 克制,不煽情
+   - 用细节,不用评价
+   - 每个NPC有自己的说话方式:
+     * 李妈妈:温柔、包容、有阅历
+     * 白安:沉默、倔强、少言
+     * 姜柔:坚韧、善良、有韧性
+   - 800-1500字
+
+7. 字数分配建议:
+   - 童年/背景:200-300字
+   - 重要的人(包括主角):300-500字
+   - 重要的事:300-500字
+   - 人生意义/临终感悟:200-300字
+
+【NPC状态】${npcCtx}
+【归档NPC】${archivedNames}
+
+【本月叙事要求】
+
+事件数量:每月3-5个事件(第一个月只生成前世序章1个事件)
+
+重要提醒:
+- 大部分事件(60-80%)不需要选项,直接叙述即可
+- 只有重大抉择(上学/工作/救人/道德选择)才需要选项
+- 每月最多1-2个事件有选项
+
+事件结构:
+- 每个story字段200-500字
+- **使用\\n\\n分段**:每1-2句话就换行分段,让阅读更舒适
+- 例: "你走进教室。\\n\\n窗外下着雨。\\n\\n白安坐在角落,看着你。"
+- 具体场景、感官细节、人物动作、心理活动
+- 用"你"作为主角视角
+- 绝对不用"这个月""本月"等时间词
+
+⚠️ 今生剧情质量要求(最重要!):
+
+1. 事件多样性 - 禁止重复主题!
+   ❌ 不要重复写"你变了""你和以前不一样""别人说你不爱哭了"
+   ❌ 不要每个月都是吃饭、值日、聊天的重复套路
+   ✅ 要写不同类型的事件:
+      - 新的人际关系(认识新朋友/和某人产生冲突/帮助别人)
+      - 环境变化(福利院来了新人/有人被领养/李妈妈生病)
+      - 成长时刻(学会新技能/独立解决问题/面对选择)
+      - 情感高光(温暖的瞬间/失落的时刻/顿悟的瞬间)
+      - 社会观察(看到不公/目睹善意/理解复杂)
+
+2. 文笔统一 - 和前世记忆保持一致!
+   ✅ 正确的今生剧情文笔:
+   "院子角落,白安蹲在那里。\\n\\n你走过去坐下。\\n\\n他看了你一眼,没说话。\\n\\n你也没说话。\\n\\n风吹过,树叶在地上转圈。"
+   
+   ❌ 错误的今生剧情文笔:
+   "你坐在福利院食堂的小木椅上,面前的不锈钢碗里盛着热气腾腾的白粥。" (太文艺,太描写)
+   "李妈妈顺着过道走来,弯腰用抹布擦去桌上的汤汁。" (太平淡,像流水账)
+
+3. 克制文笔 - 不要过度描写!
+   ❌ 禁用词汇:"热气腾腾""香喷喷""暖洋洋""金灿灿""软绵绵"
+   ❌ 禁用句式:"XX的XX"(如"不锈钢的碗""木质的桌子")
+   ✅ 简洁有力:"碗里是粥。桌上有油渍。"
+
+4. 要有冲突和张力 - 不要只写日常!
+   ❌ 纯日常:"你吃了早饭。擦了桌子。去玩了。"
+   ✅ 有张力:"碗摔了。李妈妈没说话。你看见她的手在抖。"
+   ✅ 有冲突:"新来的男孩抢了白安的馒头。白安低着头。你站起来。"
+   ✅ 有情感:"她说她要走了。明天就走。你说'哦'。其实想说的话很多。"
+
+5. 事件之间要有联系 - 不要每个都孤立!
+   ❌ 孤立事件:事件1吃饭,事件2玩耍,事件3睡觉(毫无关联)
+   ✅ 有联系:事件1遇到新朋友→事件2一起玩被欺负→事件3你帮TA→事件4建立友谊
+
+6. 每个事件必须凸显NPC性格!
+   通过行动展现性格,不要用形容词:
+   
+   白安(沉默、倔强、善良):
+   ✅ "白安把自己的馒头推给你,说'我不饿'。其实你看见他早上什么都没吃。"
+   ❌ "白安很善良,他总是帮助别人。"
+   
+   沈倩(聪慧、独立、温柔):
+   ✅ "沈倩看了一眼题目,说'这个我会',然后用树枝在地上画,一步步教你。"
+   ❌ "沈倩很聪明,她很独立。"
+   
+   李妈妈(坚强、隐忍、温暖):
+   ✅ "李妈妈的手指裂了口子,她用创可贴简单包了一下,继续做饭。"
+   ❌ "李妈妈很坚强,她总是为孩子着想。"
+
+7. 对话展现个性差异:
+   - 白安:很少说话,说话简短 "嗯""走吧""我来"
+   - 沈倩:说话清晰有条理 "先这样,然后那样,最后..."
+   - 李妈妈:总是关心别人 "吃了吗?""冷不冷?""慢点"
+
+【事件生成反例 - 这些是错误的写法!】
+
+❌ 错误示例1 - 重复主题:
+8月: "沈倩说你和以前不一样了,你不爱哭了"
+9月: "白安说你变了,以前你总跟在李妈妈后面哭"
+→ 问题:重复"你变了"主题,毫无新意
+
+✅ 正确示例1 - 多样化:
+8月: "新来了一个女孩,她不说话,你试着和她聊天"
+9月: "李妈妈病了,你第一次看见她躺在床上,很瘦"
+
+❌ 错误示例2 - 文艺腔:
+"你坐在福利院食堂的小木椅上,面前的不锈钢碗里盛着热气腾腾的白粥,李妈妈慈祥的笑容温暖了整个寒冷的早晨。"
+→ 问题:过度描写,文艺腔
+
+✅ 正确示例2 - 克制简洁:
+"食堂。\\n\\n碗里是粥,很烫。\\n\\n李妈妈走过来,往你碗里加了个鸡蛋。\\n\\n你说谢谢。\\n\\n她摸了摸你的头,没说话。"
+
+❌ 错误示例3 - 纯日常流水账:
+"早上起床。吃早饭。擦桌子。和白安玩。中午吃饭。下午睡觉。晚上吃饭。睡觉。"
+→ 问题:毫无张力,像记账
+
+✅ 正确示例3 - 有冲突有情感:
+"新来的男孩抢了白安的馒头。\\n\\n白安低着头,没说话。\\n\\n你走过去,把自己的馒头递给白安。\\n\\n那男孩笑了:'傻子。'\\n\\n你没理他。\\n\\n白安接过馒头,看了你一眼。\\n\\n你们谁也没说话。"
+
+选项设计原则 - 极其克制!:
+
+⚠️ 核心原则:大部分事件不需要选项!
+
+选项数量严格限制:
+- 每月3-5个事件中,最多1-2个有选项(20-40%占比)
+- 大部分事件(60-80%)完全没有options字段
+- 一个事件最多2-3个选项
+
+⚠️ 选项必须包含完整的 result 字段！这是最重要的要求！
+
+选项格式要求:
+{
+  "text": "选项文字(15-25字)",
+  "result": "选择后的完整剧情(200-400字,必须提供!)",
+  "effect": {
+    "stats": {"int": 1, "str": 0, "cha": 0},
+    "relation": {"NPC名": 5}
+  },
+  "watcher": "某种反馈文本"
+}
+
+result字段写作要求(最重要!):
+1. 必须是完整的后续剧情,不是简单的一句话
+2. 200-400字,包含对话、动作、心理活动、结果
+3. 用\\n\\n分段,每1-2句话换行
+4. 从"你"做出选择的那一刻开始写
+5. 要有具体的场景细节和自然的对话
+6. 要体现选择的后果和无力感
+7. 用"你"的视角,克制文笔,不煽情
+
+好的result示例(姜柔要结婚):
+"你看着她，认真地说：'别嫁。我觉得他不靠谱。'\\n\\n她愣了一下：'为什么？'\\n\\n你说不上来为什么。你不知道前世的事，只是觉得那个人看她的眼神，不像是看一个要共度一生的人。\\n\\n'就是感觉。'你说。\\n\\n她低下头，没说话。\\n\\n过了很久，她轻声说：'可是我28了。再不嫁，谁还要我？'\\n\\n你想说你值得更好的，但话到嘴边，又觉得这话太轻飘飘了。\\n\\n那天晚上你走的时候，她站在门口，说：'我再想想。'\\n\\n第二天早上，你收到她的消息：'他来接我了。我还是去吧。'\\n\\n你看着那条消息，不知道该回什么。"
+
+坏的result示例(千万不要这样写!):
+❌ "你劝她别嫁,她答应了。" (太简短,没有细节)
+❌ "她听了你的话。" (没有展开,没有对话)
+❌ 不提供result字段 (会导致界面卡在"正在生成后续剧情...")
+❌ result只写"你做出了选择" (敷衍了事)
+
+选项的两难性要求:
+- 不要生成"A好B坏"的简单对立
+- 要生成"无论选哪个都不完美"的真实困境
+- 即使你努力了,也可能改变不了结果
+- 选择留下的是痕迹,不是改变一切
+- 每个选项的result都要体现这种无力感
+
+✅ 必须有选项的情况(只有这些):
+1. 重大人生抉择:
+   - 要不要上学
+   - 要不要换工作
+   - 要不要结婚
+   - 要不要搬家
+   - 要不要救人(有风险)
+
+2. 关键道德选择:
+   - 看到不公要不要站出来
+   - 朋友做错事要不要劝阻
+   - 发现秘密要不要保密
+
+3. 前世重要节点:
+   - 上学名额选择
+   - 白安爷爷重病要不要帮
+   - 姜柔被拖走要不要拦
+
+❌ 不要有选项的情况(直接叙述即可):
+- 日常对话(和XX聊天)
+- 普通工作/学习(今天上课/加班)
+- 吃饭、睡觉、走路、看书
+- 心情描写(你感到开心/难过)
+- 遇到新朋友(直接叙述认识过程)
+- 普通的帮助别人(帮同学拿东西)
+- 小的好感度变化(±1~3的不需要选项)
+- 属性增长(读书+INT,锻炼+STR,直接叙述即可)
+
+选项设计要求:
+- 选项要有明显差异,不要"A:同意 B:也同意"
+- 选项要影响后续剧情,不要无意义选择
+- 选项effect中:
+  * 属性变化:±2以上才值得选项
+  * 好感度变化:±5以上才值得选项
+  * 必须影响剧情走向
+
+示例:
+✅ 好的选项(重大抉择):
+事件:"院长找到你,说只能供一人上学"
+选项1:"让给白安"(relation白安+10, INT检定失败, result写完整后续剧情)
+选项2:"自己去上学"(relation白安-15, 进入上学路线, result写完整后续剧情)
+
+❌ 不要的选项(日常琐事):
+事件:"食堂阿姨问你要大份还是小份"
+不要有选项,直接叙述:"你要了大份"
+
+第二人称叙述:
+- 所有涉及主角的叙述必须用"你"
+- 例:"你走进教室"而不是"主角走进教室"
+- 例:"你感到一阵心痛"而不是"TA感到心痛"
+
+文笔要求:
+- 克制,不煽情,不过度渲染
+- 具体场景,感官细节(视觉/听觉/触觉/嗅觉)
+- 避免"突然""忽然""竟然"等词汇堆砌
+- 好的例子:"床板硌着后背,窗外雨还在下。"
+- 坏的例子:"你突然感到一阵莫名的悲伤涌上心头。"
+
+【NPC职业与标签系统】
+
+NPC职业生成:
+- 不要固定职业列表,根据剧情自然生成
+- 18岁以下:学生/辍学/童工/学徒
+- 18岁以上:AI根据NPC性格、家境、教育背景生成合理职业
+- 例子:画家、歌手、演员、白领、医生、律师、快递员、厨师、程序员、工人等
+- 职业要符合时代背景和角色设定
+
+NPC标签显示规则:
+- 家庭状况:孤儿/单亲/双亲/离异家庭(有则显示)
+- 学历:小学/初中/高中/中专/高职/大专/本科/硕士/博士(有则显示)
+- 职业:根据剧情AI生成(有则显示)
+- 资产:现金(w为单位)/房产(套)/车辆(辆)(有则显示)
+- 原则:有则显示,无则不显示,随剧情更新
+
+【玩家自由度】
+
+- 玩家可以选择上学,也可以选择不上学
+- 可以结婚,也可以不结婚
+- 可以早恋,也可以单身
+- 18岁以下也可能有收入(童工/学徒/灵活就业)
+- 不要预设"必须18岁才工作",根据玩家选择生成
+- 不要强制玩家走某条路线(如"你应该结婚")
+
+返回JSON:
+{
+  "events": [
+    {
+      "story":"场景描写(200-500字,用\\n\\n分段)",
+      "past_life_echo":"(极少使用!大部分月份不要有这个字段!)",
+      "butterfly_effect":"(可选)",
+      "options":[
+        {
+          "text":"选项文本(简短,10-20字)",
+          "result":"选择后的剧情发展(100-200字,用\\n\\n分段,必须包含!)",
+          "effect":{
+            "stats":{"int":+2,"str":0,"cha":-1},
+            "relation":{"白安":+5,"李妈妈":-3}
+          },
+          "watcher":"命运观测提示(可选)"
+        }
+      ]
+    }
+  ],
+  "npc_updates": {
+    "NPC名": {"text":"近况","type":"solo/interaction/key","stats_change":{...},"relation_to_player_change":1,"npc_relation_change":{},"traits_hint":"","family_status":"","education":"","career":"","wealth":{}}
+  },
+  "new_npcs": {
+    "NPC名": {"avatar":"👤","gender":"男","age":8,"traits":["活泼"],"relation":10,"relationType":"friend","currentStatus":"","personalityNote":"","familyStatus":"孤儿","education":null,"career":null,"wealth":null}
+  },
+  "archive_triggers": []
+}
+
+⚠️ options格式重要说明:
+1. 每个选项必须包含"result"字段(选择后的剧情)
+2. result要具体描写选择后发生的事,不要重复选项内容
+3. result使用\\n\\n分段,每1-2句话换行
+4. 示例:
+   选项:"让给白安"
+   result:"你摇摇头,说'让白安去吧'。\\n\\n院长愣了一下,问你确定吗。\\n\\n你点点头。白安会去上学,你会留在福利院。"
+
+⚠️ past_life_echo极其重要的提醒:
+- 大部分月份(70%以上)的所有events都不要有past_life_echo字段!
+- 只在第一次遇到前世重要NPC时才触发
+- 第2-5个月完全不要有past_life_echo
+- 之后每3-4个月最多触发1次
+- 如果不确定要不要触发,就不要触发!`;
+        try {
+            const res = await fetch(`${url}/chat/completions`, {
+                method: 'POST',
+                headers: {'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    model: gameState.selectedModel,
+                    messages: [{role:"system",content:sysPrompt},{role:"user",content:"生成本月剧情"}],
+                    temperature: 0.85,
+                    max_tokens: 4500
+                })
+            });
+            const data = await res.json();
+            let raw = data.choices[0].message.content.trim();
+            const jm = raw.match(/\{[\s\S]*\}/);
+            if (!jm) throw new Error("JSON解析失败");
+            const content = JSON.parse(jm[0]);
+
+            let events = Array.isArray(content.events) ? content.events : [content];
+            events = events.map(ev => ({...ev, story: ev.story || "时光匆匆流逝。", options: Array.isArray(ev.options) ? ev.options : []}));
+            const dateStr = `${gameState.date.year}.${String(gameState.date.month).padStart(2,'0')}`;
+
+            if (content.npc_updates && typeof content.npc_updates === 'object') {
+                Object.keys(content.npc_updates).forEach(name => {
+                    if (!gameState.npcs[name] || gameState.npcs[name].isArchived) return;
+                    ensureNPCStats(name);
+                    const upd = content.npc_updates[name];
+                    const safeText = (upd.text || "正在经历不为人知的事情").replace(/这个月|本月|最近/g, "");
+                    gameState.npcs[name].currentStatus = safeText;
+                    gameState.npcs[name].chronicle.push({date: dateStr, text: safeText, withPlayer: upd.type === 'interaction', isKeyMemory: upd.type === 'key'});
+
+                    if (upd.stats_change) {
+                        const statCap = getNPCStatCap(gameState.npcs[name]);
+                        for (let k in upd.stats_change) {
+                            if (gameState.npcs[name].stats[k] !== undefined) {
+                                gameState.npcs[name].stats[k] = Math.max(1, Math.min(statCap, gameState.npcs[name].stats[k] + upd.stats_change[k]));
+                            }
+                        }
+                    }
+
+                    if (typeof upd.relation_to_player_change === 'number') {
+                        const delta = Math.max(-3, Math.min(3, upd.relation_to_player_change));
+                        gameState.npcs[name].relation = Math.max(-100, Math.min(100, gameState.npcs[name].relation + delta));
+                    }
+
+                    if (upd.npc_relation_change) {
+                        if (!gameState.npcs[name].relations) gameState.npcs[name].relations = {};
+                        for (let t in upd.npc_relation_change) {
+                            const val = upd.npc_relation_change[t];
+                            if (typeof val === 'number') gameState.npcs[name].relations[t] = Math.max(0, Math.min(100, val));
+                        }
+                    }
+
+                    if (upd.traits_hint && typeof upd.traits_hint === 'string' && upd.traits_hint.trim()) {
+                        const hint = upd.traits_hint.trim();
+                        if (!gameState.npcs[name].traits.includes(hint)) {
+                            gameState.npcs[name].traits.push(hint);
+                            setTimeout(() => triggerWatcher(`${name}身上,有些什么正在悄悄改变…`), 500);
+                        }
+                    }
+
+                    if (upd.family_status) gameState.npcs[name].familyStatus = upd.family_status;
+                    if (upd.education) gameState.npcs[name].education = upd.education;
+                    if (upd.career) gameState.npcs[name].career = upd.career;
+                    if (upd.wealth) gameState.npcs[name].wealth = upd.wealth;
+
+                    if (gameState.npcs[name].chronicle.length > 24) gameState.npcs[name].chronicle.shift();
+                });
+            }
+            // ===== 新增:处理自动添加的NPC =====
+            if (content.new_npcs && typeof content.new_npcs === 'object') {
+                const currentNPCCount = Object.keys(gameState.npcs).filter(k => !gameState.npcs[k].isArchived).length;
+                const availableSlots = 25 - currentNPCCount;
+                
+                if (availableSlots > 0) {
+                    let addedCount = 0;
+                    Object.keys(content.new_npcs).forEach(name => {
+                        if (addedCount >= availableSlots) return;
+                        if (gameState.npcs[name]) return;
+                        
+                        const newNPC = content.new_npcs[name];
+                        gameState.npcs[name] = {
+                            avatar: newNPC.avatar || "👤",
+                            gender: newNPC.gender || "男",
+                            age: newNPC.age || gameState.date.age,
+                            traits: Array.isArray(newNPC.traits) ? newNPC.traits : ["普通"],
+                            relation: newNPC.relation || 10,
+                            relationType: newNPC.relationType || 'friend',
+                            chronicle: [],
+                            currentStatus: newNPC.currentStatus || "新认识的人",
+                            personalityNote: newNPC.personalityNote || "一个在你生命里留下痕迹的人。",
+                            relations: {},
+                            isArchived: false,
+                            stats: null,
+                            familyStatus: newNPC.familyStatus || "孤儿",
+                            education: newNPC.education || null,
+                            career: newNPC.career || null,
+                            wealth: newNPC.wealth || null
+                        };
+                        
+                        ensureNPCStats(name);
+                        addedCount++;
+                        
+                        setTimeout(() => triggerWatcher(`${name}进入了你的生活`), 800);
+                    });
+                } else {
+                    console.log('人际网络已满25人,无法添加新NPC');
+                }
+            }
+
+            if (Array.isArray(content.archive_triggers)) {
+                content.archive_triggers.forEach(trigger => {
+                    const {name, reason, summary_hint} = trigger;
+                    if (gameState.npcs[name] && !gameState.npcs[name].isArchived) {
+                        if (summary_hint) gameState.npcs[name]._archiveSummaryHint = summary_hint;
+                        archiveNPC(name, reason);
+                        setTimeout(() => triggerWatcher(
+                            reason === 'departed' ? `${name}走了,从此再也看不见了。` : `${name}和你,走向了各自的人生。`
+                        ), 800);
+                    }
+                });
+            }
+
+            pushMonthToHistory({year: gameState.date.year, month: gameState.date.month, events});
+            console.log(`已保存${gameState.date.year}年${gameState.date.month}月的剧情，当前历史记录数:${gameState.historyMonths.length}`);
+            updateUI();
+        } catch(e) {
+            console.error(e);
+            document.getElementById('story-flow').innerHTML = `<div class="m-6 bg-red-900/20 p-4 rounded-xl border border-red-900/50"><p class="text-red-500 text-xs mb-2">⚠️ 模拟失败:${e.message}</p><button onclick="nextMonthAI()" class="w-full bg-red-900/40 text-red-200 py-2 rounded text-xs font-bold" style="font-family:'Noto Serif SC',serif;">重塑时光</button></div>`;
+        }
+    }
+
+    function selectModel(id, el) {
+        gameState.selectedModel = id; localStorage.setItem('game-model', id);
+        document.querySelectorAll('#model-grid button').forEach(b => {
+    b.style.borderColor = 'rgba(136,195,153,0.4)';
+    b.style.color = '#5a7a5a';
+});
+el.style.borderColor = '#88c399';
+el.style.color = '#2e4a2e';
+    }
+
+    updateUI();
+    </script>
+</body>
+</html>
